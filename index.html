@@ -1707,16 +1707,19 @@ const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.15),basic(0xffffff,{sid
 const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.8,8),steel);pole.position.y=-1.3;board.add(pole);
 const tf=roadPoint(6,-S*(wallOf(6,-S)-.3),ledge+1.3);mast(g,tf.x,tf.z,tf.y+2.2,.05);cloth(d=>{d.fillStyle='#'+a;d.fillRect(0,0,64,44);d.fillStyle='#'+b;d.fillRect(0,15,64,14)},2.2,1.45,g,tf.x+.05,tf.y+1.4,tf.z,2,1.2);
 cine={g,crew,arm,marshal,flag,board,by:bp.y,tc:histT,S,mo}}
-function cineOff(){if(cine){world.remove(cine.g);cine=null}}
+function cineOff(){if(cine){world.remove(cine.g);cine=null;for(const o of karts)o.m.visible=true}}
 function cineStep(t){const c=cine;if(!c)return;const now=performance.now()/1000;c.arm.rotation.set(-.35,0,2.05+Math.sin(now*7)*.55);c.marshal.userData.arms[0].rotation.z=-.25;c.flag.rotation.set(0,0,-.95+Math.sin(now*7+1.2)*.45);
 for(const m of c.crew){const[l,r]=m.c.userData.arms,w=Math.sin(now*9+m.ph);m.c.position.y=m.y+Math.max(0,Math.sin(now*6+m.ph))*(m.style?.16:.04);
 if(m.style===0){l.rotation.z=-2.7+w*.3;r.rotation.z=2.7-w*.3}else if(m.style===1){l.rotation.set(-1.5+w*.4,0,-.3);r.rotation.z=2.6+w*.4}else if(m.style===2){l.rotation.z=-2.2-w*.5;r.rotation.z=2.2+w*.5}else{l.rotation.set(-1.3,0,.45+w*.3);r.rotation.set(-1.3,0,-.45-w*.3)}}
 c.board.position.y=c.by+Math.sin(now*5)*.07}
 // three shots: across the marshal's flag, the pit wall, then round the kart
-function cineCam(k,ky,dt){const c=cine;if(!c)return false;cineStep(doneT);if(doneT>=8)return false;const me_=me.m.position,S=c.S;let from,to,fov;
-if(doneT<4.2){replayAt(c.tc-1.05+doneT*.46);const u=doneT/4.2;from=roadPoint(2.5-u*.35,S*(W-.1),4.75-u*.35);to=roadPoint(-2.6,S*1.6,.7).lerp(new V(me_.x,me_.y+.4,me_.z),.32);fov=60-u*7}
-else{replayAt(c.tc-.8+(doneT-4.2)*.5);const u=(doneT-4.2)/3.8;from=roadPoint(-2.7+u*1.5,S*(W*.3),1.7+u*.35);to=roadPoint(2.8,-S*(W+.6),1.85).lerp(new V(me_.x,me_.y+.8,me_.z),.25);fov=52-u*5}
-cam.position.copy(from);cam.lookAt(to);cam.fov=cam.aspect<1.5?fov+10:fov;return true}
+// one camera, barely moving: your kart comes past, takes the flag and rolls on down the straight
+function cineCam(){const c=cine;if(!c)return false;cineStep(doneT);shake=0;const S=c.S,t=Math.max(0,doneT);
+for(const o of karts)o.m.visible=o===me;
+// metres past the line: arriving quickly, easing off to a slow victory roll
+const fast=20,slow=3.6,ease=.85,d=-19+slow*t+(fast-slow)*(1-Math.exp(-ease*t))/ease,i=d/DS,off=S*1.3,p=roadPoint(i,off),q=roadPoint(i+.5,off),m=me.m;
+m.rotation.order='YXZ';m.position.copy(p);m.rotation.set(-Math.atan2(q.y-p.y,Math.hypot(q.x-p.x,q.z-p.z)),Math.atan2(q.x-p.x,q.z-p.z),0);
+const u=Math.min(1,t/8),e=u*u*(3-2*u);cam.position.copy(roadPoint(-4.7+e*.8,-S*.5,2.8-e*.3));cam.lookAt(roadPoint(2,S*1.3,1.9));cam.fov=cam.aspect<1.5?66:55;return true}
 // ---------- over the replay: a television finish graphic, with foil and fireworks for the podium ----------
 let celeFx=null;
 function celeOff(){const e=$('cele');e.className='';e.innerHTML='';celeFx=null;cineOff()}
@@ -1724,9 +1727,6 @@ function celeStart(cv,pos){const d=cv.getContext&&cv.getContext('2d');if(!d||pos
 celeFx={cv,d,t:0,pos,inks,boom:1,sparks:[],bits:Array.from({length:pos===1?110:70},(_,i)=>({x:Math.random(),y:Math.random()*1.2-1.2,v:.12+Math.random()*.14,a:Math.random()*6.3,s:3+Math.random()*6,w:3+Math.random()*4,c:inks[i%inks.length]}))}}
 function celeDraw(dt){const f=celeFx;if(!f)return;const{cv,d}=f,W=innerWidth,H=innerHeight,r=Math.min(2,devicePixelRatio||1);if(cv.width!==Math.round(W*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
 f.t+=dt;d.setTransform(r,0,0,r,0,0);d.clearRect(0,0,W,H);
-if((f.boom-=dt)<0){f.boom=.8+Math.random()*.9;const x=W*(.1+Math.random()*.8),y=H*(.12+Math.random()*.2),c=f.inks[Math.random()*f.inks.length|0],sp=Math.min(W,H)*.2;
-for(let i=0;i<44;i++){const a=i/44*6.283+Math.random()*.15,v=sp*(.5+Math.random()*.5);f.sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c,life:1})}}
-d.lineCap='round';d.globalCompositeOperation='lighter';f.sparks=f.sparks.filter(s=>s.life>0);for(const s of f.sparks){s.life-=dt;const k=Math.exp(-2*dt);s.vx*=k;s.vy=s.vy*k+H*.13*dt;d.strokeStyle=s.c;d.globalAlpha=Math.max(0,Math.min(1,s.life));d.lineWidth=1.8;d.beginPath();d.moveTo(s.x,s.y);s.x+=s.vx*dt;s.y+=s.vy*dt;d.lineTo(s.x-s.vx*.06,s.y-s.vy*.06);d.stroke()}
 d.globalCompositeOperation='source-over';d.globalAlpha=.9;
 for(const b of f.bits){b.y+=b.v*dt;b.a+=b.s*dt;if(b.y>1.08){b.y=-.08;b.x=Math.random()}const flip=Math.cos(b.a);d.save();d.translate(b.x*W+Math.sin(b.a*.45)*14,b.y*H);d.rotate(Math.sin(b.a*.3)*1.2);d.scale(1,Math.max(.12,Math.abs(flip)));d.fillStyle=b.c;d.fillRect(-b.w/2,-b.w*1.3,b.w,b.w*2.6);d.restore()}d.globalAlpha=1}
 // the moment the player takes the flag
@@ -1915,8 +1915,8 @@ if(state!=='menu'&&!paused&&!(matchMedia('(orientation:portrait) and (pointer:co
 if(state==='lights'){const n=Math.max(0,Math.min(5,Math.floor(clock)));if(n>lit){lit=n;tone(440,.18)}$('msg').textContent=clock<0?cfg.name+', '+TEAMS[cfg.team][0]:'';if(clock>=go){state='race';clock=0;karts.forEach(k=>k.t0=0);$('msg').textContent='Lights out!';tone(880,.7);cheer(.32);say('start',3)}}
 else{for(const k of karts){k.isMe&&state!=='done'?drive(k,dt):bot(k,dt);hitObstacles(k);limits(k);laps(k)}
 moveFlying(dt);fxStep(dt);
-collide();karts.forEach(pose);karts.forEach(k=>rollWheels(k,dt));if(state==='race'||state==='done')record(dt);$('msg').textContent=me.stun>0?'Big hit!':clock<noteUntil?note:state==='race'&&clock<1.5?'Lights out!':'';if(state==='race')commentate();else if(state==='quali')qualiTalk();
-if(state==='quali'&&me.lap>=cfg.q)endQuali();else if(state==='race'&&me.done!=null)celebrate();else if(state==='done'){doneT+=dt;if(doneT>11.5)finish()}}
+collide();karts.forEach(pose);karts.forEach(k=>rollWheels(k,dt));$('msg').textContent=me.stun>0?'Big hit!':clock<noteUntil?note:state==='race'&&clock<1.5?'Lights out!':'';if(state==='race')commentate();else if(state==='quali')qualiTalk();
+if(state==='quali'&&me.lap>=cfg.q)endQuali();else if(state==='race'&&me.done!=null)celebrate();else if(state==='done'){doneT+=dt;if(doneT>8)finish()}}
 if(state==='done')$('msg').textContent='';else if(state!=='menu')hud()}
 const k=me||{x:P[0].x,z:P[0].z,h:Math.atan2(T[0].x,T[0].z),v:0},f=new V(Math.sin(k.h),0,Math.cos(k.h));
 const pace=me&&state!=='menu'&&state!=='done'?Math.max(0,Math.min(1,(k.v-8)/(VMAX*.94-8))):0;rush+=(pace-rush)*Math.min(1,dt*3);const on=me&&state!=='menu',ky=on?hgt(me.prog/DS):0,back=on?hgt((me.prog-8)/DS):0,ahead=on?hgt((me.prog+9)/DS):0,want=new V(k.x,Math.max(back,ky-1.2)+3.8-1.45*rush,k.z).addScaledVector(f,-7.5+1.9*rush+(me&&state!=='menu'?Math.max(0,k.v)*(1/(9+9*rush)-dt/2):0));cam.position.lerp(want,me?1-Math.exp(-(9+9*rush)*dt):1);if(me&&state!=='menu'&&BR)camKeep(k);
