@@ -236,7 +236,7 @@ table{border-collapse:collapse;margin-bottom:12px}td{padding:2px 12px}tr.me{back
 
 .results .card .tl{display:none}.results .card,.results .card:nth-child(2){padding:4px 8px 5px}.results .card:nth-child(2){padding-top:8px}.results .card b{font-size:18px}.results .card span{font-size:11px}
 .results #board #stats{gap:6px}.results #board #stats div{flex:1;min-width:0;padding:3px 8px;background:#ffffff0d}.results #board #stats b{font-size:20px}.results #board #stats span{font-size:9px}@media (max-height:600px){.results #board #stats b{font-size:15px}.results #board #stats div{padding:1px 6px}}
-</style></head><body>
+</style><style>#cele .bug{left:0!important;right:0!important;margin-left:auto;margin-right:auto;width:max-content}</style></head><body>
 <canvas id="v"></canvas>
 <div id="hud"><div id="rushbox" aria-hidden="true"><i id="rush"></i></div>
 <div id="tower"><div id="lap"></div><div id="lapbar"><i id="lapfill"></i></div><ol id="rows"></ol><div id="flap"></div></div>
@@ -1713,17 +1713,17 @@ const steel=new THREE.MeshLambertMaterial({color:0xb9c0cc}),deck=(w,h,d,p,m=stee
 const mo=S*(W+.9),base=roadPoint(0,mo),top=2.5,stand=roadPoint(0,mo,top-.06);deck(1.5,.12,1.5,stand);for(const x of[-.65,.65])for(const z of[-.65,.65])deck(.09,top,.09,new V(base.x+x,base.y+top/2,base.z+z));
 for(const y of[.55,1.05]){for(const x of[-.72,.72])deck(.05,.05,1.5,new V(base.x+x,base.y+top+y,base.z));}
 const skirt=new THREE.Mesh(new THREE.CylinderGeometry(1.08,1.08,.8,4,1,true),basic(0xffffff,{side:THREE.DoubleSide,map:canvasTex(512,128,d=>{d.fillStyle='#c4202c';d.fillRect(0,0,512,128);d.fillStyle='#fff';d.font="italic 800 58px 'Barlow Condensed',sans-serif";d.textAlign='center';d.textBaseline='middle';for(let i=0;i<4;i++)d.fillText('GOKARTO',64+i*128,66,110)})}));skirt.rotation.y=Math.PI/4;skirt.position.set(base.x,base.y+top-.46,base.z);g.add(skirt);
-const marshal=person(0x161a2c,0x22242c,0xf4f4f4);marshal.position.copy(stand).y+=.06;face(marshal,-5,0);g.add(marshal);
+const marshal=person(0x161a2c,0x22242c,0xf4f4f4);marshal.position.copy(stand).y+=.06;face(marshal,3.5,0);g.add(marshal);
 const arm=marshal.userData.arms[1],flag=new THREE.Group();flag.position.set(.02,-.72,.05);arm.add(flag);const stick=new THREE.Mesh(new THREE.CylinderGeometry(.022,.028,1.7,8),steel);stick.position.y=.65;flag.add(stick);cloth(chequer,2.1,1.45,flag,.03,.78,0,0,1.25);
 // the team, up on the pit wall on the other side
 const crew=[],ledge=.95,stone=new THREE.MeshLambertMaterial({color:0x4a4f5c}),yawAt=i=>{const t=T[mod(Math.round(i))];return Math.atan2(t.x,t.z)};
-for(let j=0;j<16;j++){const i=1.2+(j%8)*.56+(j>7?.28:0),off=-S*(wallOf(mod(Math.round(i)),-S)-(j>7?.05:.75)),p=roadPoint(i,off),lift=j>7?ledge+.55:ledge;
-const c=person(j%5===4?n(b):n(a),0x1b1d26,j%3?n(a):n(b));c.position.set(p.x,p.y+lift,p.z);face(c,i-3,0);g.add(c);crew.push({c,y:p.y+lift,ph:Math.random()*6.3,style:j%4});const block=deck(.8,lift,1.8,new V(p.x,p.y+lift/2-.02,p.z),stone);block.rotation.y=yawAt(i)}
+for(let j=0;j<16;j++){const i=-5.4+(j%8)*.62+(j>7?.3:0),off=-S*(wallOf(mod(Math.round(i)),-S)-(j>7?.05:.75)),p=roadPoint(i,off),lift=j>7?ledge+.55:ledge;
+const c=person(j%5===4?n(b):n(a),0x1b1d26,j%3?n(a):n(b));c.position.set(p.x,p.y+lift,p.z);face(c,i+4,0);g.add(c);crew.push({c,y:p.y+lift,ph:Math.random()*6.3,style:j%4});const block=deck(.8,lift,1.8,new V(p.x,p.y+lift/2-.02,p.z),stone);block.rotation.y=yawAt(i)}
 // their pit board, and a flag in team colours
-const board=new THREE.Group(),bo=-S*(W+1),bp=roadPoint(2.5,bo,2.35);board.position.copy(bp);face(board,-4,0);g.add(board);
+const board=new THREE.Group(),bo=-S*(W+1),bp=roadPoint(-.7,bo,2.35);board.position.copy(bp);face(board,4,0);g.add(board);
 const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.15),basic(0xffffff,{side:THREE.DoubleSide,map:canvasTex(300,230,d=>{d.fillStyle='#0c0c10';d.fillRect(0,0,300,230);d.strokeStyle='#e8ebf0';d.lineWidth=8;d.strokeRect(4,4,292,222);d.textAlign='center';d.textBaseline='middle';d.fillStyle='#ffd23f';d.font="italic 800 110px 'Barlow Condensed',sans-serif";d.fillText('P'+pos,150,74,270);d.fillStyle='#ffffff';d.font="800 58px 'Barlow Condensed',sans-serif";d.fillText(cfg.code,150,150,270);d.fillStyle='#4be08a';d.font="700 34px 'Barlow Condensed',sans-serif";d.fillText(pos===1?'WIN!':pos<=3?'PODIUM':'GOOD JOB',150,200,270)})}));board.add(plate);
 const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.8,8),steel);pole.position.y=-1.3;board.add(pole);
-const tf=roadPoint(6,-S*(wallOf(6,-S)-.3),ledge+1.3);mast(g,tf.x,tf.z,tf.y+2.2,.05);cloth(d=>{d.fillStyle='#'+a;d.fillRect(0,0,64,44);d.fillStyle='#'+b;d.fillRect(0,15,64,14)},2.2,1.45,g,tf.x+.05,tf.y+1.4,tf.z,2,1.2);
+const tf=roadPoint(-6,-S*(wallOf(mod(-6),-S)-.3),ledge+1.3);mast(g,tf.x,tf.z,tf.y+2.2,.05);cloth(d=>{d.fillStyle='#'+a;d.fillRect(0,0,64,44);d.fillStyle='#'+b;d.fillRect(0,15,64,14)},2.2,1.45,g,tf.x+.05,tf.y+1.4,tf.z,2,1.2);
 cine={g,crew,arm,marshal,flag,board,by:bp.y,tc:histT,S,mo}}
 function cineOff(){if(cine){world.remove(cine.g);cine=null;for(const o of karts)o.m.visible=true}}
 function cineStep(t){const c=cine;if(!c)return;const now=performance.now()/1000;c.arm.rotation.set(-.35,0,2.05+Math.sin(now*7)*.55);c.marshal.userData.arms[0].rotation.z=-.25;c.flag.rotation.set(0,0,-.95+Math.sin(now*7+1.2)*.45);
@@ -1734,10 +1734,12 @@ c.board.position.y=c.by+Math.sin(now*5)*.07}
 // one camera, barely moving: your kart comes past, takes the flag and rolls on down the straight
 function cineCam(){const c=cine;if(!c)return false;cineStep(doneT);shake=0;const S=c.S,t=Math.max(0,doneT);
 for(const o of karts)o.m.visible=o===me;
-// metres past the line: arriving quickly, easing off to a slow victory roll
-const fast=20,slow=3.6,ease=.85,d=-19+slow*t+(fast-slow)*(1-Math.exp(-ease*t))/ease,i=d/DS,off=S*1.3,p=roadPoint(i,off),q=roadPoint(i+.5,off),m=me.m;
+// your kart, at a steady racing speed the whole way
+const d=-36+32*t,i=d/DS,off=S*1.2,p=roadPoint(i,off),q=roadPoint(i+.5,off),m=me.m;
 m.rotation.order='YXZ';m.position.copy(p);m.rotation.set(-Math.atan2(q.y-p.y,Math.hypot(q.x-p.x,q.z-p.z)),Math.atan2(q.x-p.x,q.z-p.z),0);
-const u=Math.min(1,t/8),e=u*u*(3-2*u);cam.position.copy(roadPoint(-4.7+e*.8,-S*.5,2.8-e*.3));cam.lookAt(roadPoint(2,S*1.3,1.9));cam.fov=cam.aspect<1.5?66:55;return true}
+// the camera waits past the line looking back, then draws away ahead of you, so you stay head-on
+const dc=(8+d+2.5*Math.log(1+Math.exp((2-d)/2.5)));
+cam.position.copy(roadPoint(dc/DS,-S*.9,1.9));cam.lookAt(roadPoint((dc-11)/DS,S*1.7,1.3));cam.fov=cam.aspect<1.5?64:56;return true}
 // ---------- over the replay: a television finish graphic, with foil and fireworks for the podium ----------
 let celeFx=null;
 function celeOff(){const e=$('cele');e.className='';e.innerHTML='';celeFx=null;cineOff()}
@@ -1751,7 +1753,7 @@ for(const b of f.bits){b.y+=b.v*dt;b.a+=b.s*dt;if(b.y>1.08){b.y=-.08;b.x=Math.ra
 function celebrate(){state='done';doneT=0;const rows=standings(),pos=rows.findIndex(r=>r.k===me)+1,win=rows[0].k;
 $('hud').style.display='none';$('msg').textContent='';for(const k in keys)keys[k]=0;cineOff();dressFinish(pos);
 const slot=grid.findIndex(d=>d.isMe)+1,moved=slot?slot-pos:0,e=$('cele'),medal=pos<=3?MEDAL[pos-1]:'#e10600';
-e.className='on';e.innerHTML=`<div class="box top"></div><div class="box bot"></div><canvas id="celecv"></canvas><div class="bug" style="--m:${medal}"><i></i><span>Chequered flag<small>${TR.name} &middot; ${cfg.laps} laps</small></span></div>
+e.className='on';e.innerHTML=`<canvas id="celecv"></canvas><div class="bug" style="--m:${medal}"><i></i><span>Chequered flag<small>${TR.name} &middot; ${cfg.laps} laps</small></span></div>
 <div class="third" style="--m:${medal}"><div class="rank">P${pos}</div><div class="who"><h2>${esc(cfg.name)}</h2><p><i class="tl tl${me.team}"></i>${TEAMS[me.team][0]}<em>${pos===1?'Race winner':pos<=3?'Podium finish':pos<=10?'Top ten finish':'Finished'}</em></p></div>
 <div class="nums"><div><span>Race time</span><b>${fmt(rows[pos-1].t)}</b></div><div><span>Best lap</span><b>${fmt(me.best)}</b></div><div><span>Places</span><b class="${moved>0?'up':moved<0?'down':''}">${moved>0?'&#9650; '+moved:moved<0?'&#9660; '+-moved:'Held'}</b></div></div></div><button type="button" id="skip">Results &rsaquo;</button>`;
 celeStart($('celecv'),pos);$('skip').onclick=finish;cheer(.4);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,i===3?.6:.16),i*130));
@@ -1934,7 +1936,7 @@ if(state==='lights'){const n=Math.max(0,Math.min(5,Math.floor(clock)));if(n>lit)
 else{for(const k of karts){k.isMe&&state!=='done'?drive(k,dt):bot(k,dt);hitObstacles(k);limits(k);laps(k)}
 moveFlying(dt);fxStep(dt);
 collide();karts.forEach(pose);karts.forEach(k=>rollWheels(k,dt));$('msg').textContent=me.stun>0?'Big hit!':clock<noteUntil?note:state==='race'&&clock<1.5?'Lights out!':'';if(state==='race')commentate();else if(state==='quali')qualiTalk();
-if(state==='quali'&&me.lap>=cfg.q)endQuali();else if(state==='race'&&me.done!=null)celebrate();else if(state==='done'){doneT+=dt;if(doneT>8)finish()}}
+if(state==='quali'&&me.lap>=cfg.q)endQuali();else if(state==='race'&&me.done!=null)celebrate();else if(state==='done'){doneT+=dt;if(doneT>5.5)finish()}}
 if(state==='done')$('msg').textContent='';else if(state!=='menu')hud()}
 const k=me||{x:P[0].x,z:P[0].z,h:Math.atan2(T[0].x,T[0].z),v:0},f=new V(Math.sin(k.h),0,Math.cos(k.h));
 const pace=me&&state!=='menu'&&state!=='done'?Math.max(0,Math.min(1,(k.v-8)/(VMAX*.94-8))):0;rush+=(pace-rush)*Math.min(1,dt*3);const on=me&&state!=='menu',ky=on?hgt(me.prog/DS):0,back=on?hgt((me.prog-8)/DS):0,ahead=on?hgt((me.prog+9)/DS):0,want=new V(k.x,Math.max(back,ky-1.2)+3.8-1.45*rush,k.z).addScaledVector(f,-7.5+1.9*rush+(me&&state!=='menu'?Math.max(0,k.v)*(1/(9+9*rush)-dt/2):0));cam.position.lerp(want,me?1-Math.exp(-(9+9*rush)*dt):1);if(me&&state!=='menu'&&BR)camKeep(k);
