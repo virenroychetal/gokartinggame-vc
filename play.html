@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>GoKarto</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GoKarto"><meta name="theme-color" content="#0c0a16">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="GoKarto"><meta name="theme-color" content="#0c0a16">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#0c0a16;touch-action:none}
 #probe{position:fixed;inset:0;visibility:hidden;pointer-events:none;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 iframe{position:fixed;border:0;transform-origin:0 0;background:#0c0a16}</style></head>
@@ -9,11 +9,14 @@ iframe{position:fixed;border:0;transform-origin:0 0;background:#0c0a16}</style><
 <script>
 // the game always gets a landscape window: when the phone's screen stays upright (rotation lock), the window is turned a quarter
 const frame=document.getElementById('game'),probe=document.getElementById('probe');let flip=false;try{flip=localStorage.gkflip==='1'}catch(e){}
-function fit(){const W=probe.offsetWidth,H=probe.offsetHeight,c=getComputedStyle(probe),t=parseFloat(c.paddingTop)||0,r=parseFloat(c.paddingRight)||0,b=parseFloat(c.paddingBottom)||0,l=parseFloat(c.paddingLeft)||0,s=frame.style,upright=H>W;
+function insets(t,r,b,l){const d=frame.contentDocument&&frame.contentDocument.documentElement;if(!d)return;for(const[k,v]of[['top',t],['right',r],['bottom',b],['left',l]])d.style.setProperty('--sa-'+k,v+'px')}
+function fit(){const c=getComputedStyle(probe),t=parseFloat(c.paddingTop)||0,r=parseFloat(c.paddingRight)||0,b=parseFloat(c.paddingBottom)||0,l=parseFloat(c.paddingLeft)||0,s=frame.style,W=probe.offsetWidth;
+const H=probe.offsetHeight;const upright=H>W;
 window.gkTurn=upright?(flip?-90:90):0;
-if(!upright){s.left=l+'px';s.top='0px';s.width=(W-l-r)+'px';s.height=H+'px';s.transform='none';return}
-const long=H-t-b;s.width=long+'px';s.height=W+'px';
-if(flip){s.left='0px';s.top=(t+long)+'px';s.transform='rotate(-90deg)'}else{s.left=W+'px';s.top=t+'px';s.transform='rotate(90deg)'}}
+if(!upright){s.left=s.top='0px';s.width=W+'px';s.height=H+'px';s.transform='none';insets(t,r,b,l);return}
+// edge to edge; the status bar end and the home bar end only move the buttons inwards
+const top=Math.max(t,t?50:0),end=Math.max(b,b?44:0);s.width=H+'px';s.height=W+'px';
+if(flip){s.left='0px';s.top=H+'px';s.transform='rotate(-90deg)';insets(0,top,0,end)}else{s.left=W+'px';s.top='0px';s.transform='rotate(90deg)';insets(0,end,0,top)}}
 window.gkFlip=()=>{flip=!flip;try{localStorage.gkflip=flip?'1':'0'}catch(e){}fit()};
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));
 fit();frame.src='./'+location.search;frame.onload=()=>{fit();frame.contentWindow.focus()};
