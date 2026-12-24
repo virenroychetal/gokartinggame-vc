@@ -1986,7 +1986,7 @@ const k=me||{x:P[0].x,z:P[0].z,h:Math.atan2(T[0].x,T[0].z),v:0},f=new V(Math.sin
 const pace=me&&state!=='menu'&&state!=='done'?Math.max(0,Math.min(1,(k.v-8)/(VMAX*.94-8))):0;rush+=(pace-rush)*Math.min(1,dt*3);const on=me&&state!=='menu',ky=on?hgt(me.prog/DS):0,back=on?hgt((me.prog-8)/DS):0,ahead=on?hgt((me.prog+9)/DS):0,want=new V(k.x,Math.max(back,ky-1.2)+3.8-1.45*rush,k.z).addScaledVector(f,-7.5+1.9*rush+(me&&state!=='menu'?Math.max(0,k.v)*(1/(9+9*rush)-dt/2):0));cam.position.lerp(want,me?1-Math.exp(-(9+9*rush)*dt):1);if(me&&state!=='menu'&&BR)camKeep(k);
 look.set(k.x,ky+(ahead-ky)*.45+1.4,k.z).addScaledVector(f,6);cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*2.5);sound();updateGuide();if(state==='done')celeDraw(dt);cam.lookAt(look);cam.fov=60+28*rush;if(rush>.65&&!paused){const buzz=(rush-.65)*.11;cam.position.x+=(Math.random()-.5)*buzz;cam.position.y+=(Math.random()-.5)*buzz*.7}streaks(state==='menu'||paused?0:rush,now);anim.forEach(a=>a(now/1000));startLamps.forEach((l,i)=>{const on=state==='lights'&&i<lit;l.material.color.set(on?0xff2a1a:0x2a0a0a);l.glow.visible=on});weather(dt);if(state==='menu')(podiumOn?podiumStage:stage)(now/1000,dt);else{cam.clearViewOffset();if(state==='lights'&&clock<0){const a=k.h+clock*.9,r=7.5-clock;cam.position.set(k.x-Math.sin(a)*r,ky+3.8-clock*.8,k.z-Math.cos(a)*r);cam.lookAt(k.x,ky+1,k.z)}else if(state==='done'){if(!cineCam(k,ky,dt)){const a=k.h+.5+(doneT-8)*.42,r=6.8-Math.min(1.6,Math.max(0,doneT-8)*.6);cam.position.set(k.x-Math.sin(a)*r,ky+2.5,k.z-Math.cos(a)*r);camKeep(k);cam.lookAt(k.x,ky+1.15,k.z);cam.fov=52}}}cam.updateProjectionMatrix();R.render(state==='menu'?studio:scene,cam)}
 // ---------- multiplayer: players connect directly to the host's device; the host runs the computer drivers ----------
-const MPV=2,MP_ID='gokarto-v1-';
+const MPV=3,MP_ID='gokarto-v1-';
 const mp={on:false,host:false,id:0,peer:null,conns:new Map(),link:null,players:[],live:false,keep:false,phase:'off',saved:null,sendAt:0,ready:new Set(),grid:null,busy:false,note:''};
 const mpEl=()=>$('mp');
 const mpClean=(s,n)=>String(s??'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
@@ -2013,21 +2013,76 @@ mpShow(`<header><h2>Play with friends</h2><button type="button" class="x" id="mp
 $('mpname').value=cfg.name==='Player'?'':cfg.name;$('mpcode').value=room;
 $('mpx').onclick=()=>{mpHide();mp.phase='off'};$('mpmake').onclick=()=>mpCreate();$('mpjoin').onclick=()=>mpJoin($('mpcode').value)}
 function mpWait(text){mpShow(`<header><h2>Play with friends</h2></header><p class="sub">${text}</p><div class="spin"></div><button type="button" class="ghost" id="mpx">Cancel</button>`);$('mpx').onclick=()=>{mpLeave(true);mpStart()}}
-function mpBegin(host){mp.saved={track:cfg.track,time:cfg.time,road:cfg.road,laps:cfg.laps,ai:cfg.ai};mp.on=true;mp.host=host;mp.conns=new Map();mp.players=[];mp.live=false;mp.ready=new Set();mp.busy=true}
-function mpCreate(){if(mp.busy)return;const me_=mpMe();if(!window.Peer){mpStart('Multiplayer could not load on this device.');return}
+function mpBegin(host){mp.token={};mp.socks=new Set();mp.saved={track:cfg.track,time:cfg.time,road:cfg.road,laps:cfg.laps,ai:cfg.ai};mp.on=true;mp.host=host;mp.conns=new Map();mp.players=[];mp.live=false;mp.ready=new Set();mp.busy=true}
+// ----- the backup route: when two devices cannot link directly, the data goes through a free public relay -----
+// (a very small MQTT client: connect, listen to a topic, publish to a topic)
+const mpRelays=()=>window.GK_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const mpTopic=()=>'gokarto/room/'+mp.code;
+function mpSocket(url,will){const enc=new TextEncoder(),dec=new TextDecoder(),link={ok:false,ended:false,onready(){},onmsg(){},onclose(){}};let ws,buf=new Uint8Array(0),ping=0;
+const str=t=>{const b=enc.encode(t);return[b.length>>8,b.length&255,...b]};
+const packet=(type,body)=>{let n=body.length;const len=[];do{let d=n%128;n=n/128|0;len.push(n?d|128:d)}while(n);const out=new Uint8Array(1+len.length+body.length);out[0]=type;out.set(len,1);out.set(body,1+len.length);if(ws&&ws.readyState===1)ws.send(out)};
+const down=()=>{if(link.ended)return;link.ended=true;link.ok=false;clearInterval(ping);clearTimeout(limit);try{ws.close()}catch(e){}link.onclose()};
+const limit=setTimeout(()=>{if(!link.ok)down()},7000);
+link.sub=topics=>packet(0x82,[0,1,...topics.flatMap(t=>[...str(t),0])]);
+link.pub=(topic,text)=>{const head=str(topic),body=enc.encode(text),all=new Uint8Array(head.length+body.length);all.set(head);all.set(body,head.length);packet(0x30,all)};
+link.end=()=>{if(link.ended)return;packet(0xe0,[]);link.onclose=()=>{};down()};
+function read(type,body){if(type===2){if(body[1]!==0){down();return}ping=setInterval(()=>packet(0xc0,[]),20000);link.onready()}
+else if(type===9){link.ok=true;clearTimeout(limit);link.onsub&&link.onsub()}
+else if(type===3){const n=body[0]*256+body[1];link.onmsg(dec.decode(body.subarray(2,2+n)),dec.decode(body.subarray(2+n)))}}
+try{ws=new WebSocket(url,'mqtt')}catch(e){setTimeout(down,0);return link}
+ws.binaryType='arraybuffer';
+ws.onopen=()=>packet(0x10,[...str('MQTT'),4,will?0x06:0x02,0,30,...str('gk'+mpCode()+mpCode()),...(will?[...str(will[0]),...str(will[1])]:[])]);
+ws.onmessage=e=>{const add=new Uint8Array(e.data),all=new Uint8Array(buf.length+add.length);all.set(buf);all.set(add,buf.length);buf=all;
+for(;;){let n=0,mul=1,i=1,d=128;while(d&128){if(i>=buf.length)return;d=buf[i++];n+=(d&127)*mul;mul*=128}if(buf.length<i+n)return;const type=buf[0]>>4,body=buf.subarray(i,i+n);buf=buf.slice(i+n);read(type,body)}};
+ws.onclose=down;ws.onerror=down;return link}
+// a relayed player looks the same to the rest of the game as a directly connected one
+function mpRelayConn(send,bye){const on={},c={open:true,relay:true,seen:Date.now(),on:(e,f)=>{(on[e]=on[e]||[]).push(f)},emit:(e,v)=>(on[e]||[]).forEach(f=>f(v)),send:m=>{if(c.open)send(m)},
+close:()=>{if(!c.open)return;bye();c.drop()},drop:()=>{if(!c.open)return;c.open=false;c.emit('close')}};return c}
+const mpParse=t=>{try{const d=JSON.parse(t);return d&&typeof d==='object'?d:{}}catch(e){return{}}};
+// the host listens on every relay, so a friend can arrive through whichever one they can reach
+function mpRelayHost(url,token,ready){if(mp.token!==token)return;const topic=mpTopic(),conns=new Map(),sock=mpSocket(url,[topic+'/all','{"bye":1}']);mp.socks.add(sock);
+sock.onready=()=>sock.sub([topic+'/host']);sock.onsub=ready;
+sock.onmsg=(_,text)=>{const d=mpParse(text),id=mpClean(d.c,12);if(!id||mp.token!==token)return;let c=conns.get(id);
+if(d.bye){if(c){conns.delete(id);c.drop()}return}
+if(!c||!c.open){if(!d.m||d.m.t!=='hello')return;const to=topic+'/g/'+id;c=mpRelayConn(m=>sock.pub(to,JSON.stringify({m})),()=>{sock.pub(to,'{"bye":1}');conns.delete(id)});conns.set(id,c);mpAccept(c)}
+c.emit('data',d.m)};
+sock.onclose=()=>{mp.socks.delete(sock);for(const c of conns.values())c.drop();conns.clear();if(mp.token===token)setTimeout(()=>mpRelayHost(url,token,ready),3000)}}
+function mpCreate(){if(mp.busy)return;const me_=mpMe();
 mpBegin(true);mp.code=mpCode();mp.id=1;mpWait('Creating your room&hellip;');
-const peer=mp.peer=new Peer(MP_ID+mp.code,mpOptions()),timer=setTimeout(()=>{if(mp.peer===peer&&!peer.open)mpError('Could not reach the connection service. Check your internet. It does not work inside an app preview: open the game from its website.')},12000);
-peer.on('open',()=>{clearTimeout(timer);mp.busy=false;mp.players=[{id:1,...me_}];mp.next=2;mpLobby()});
-peer.on('connection',c=>mpAccept(c));
-peer.on('disconnected',()=>{if(mp.peer===peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}});
-peer.on('error',e=>{if(mp.peer!==peer)return;clearTimeout(timer);if(!mp.players.length)mpError(e.type==='unavailable-id'?'That room code is taken. Try again.':'Could not create a room. Check your internet and try again.')})}
-function mpJoin(text){if(mp.busy)return;const code=mpClean(text,5).toUpperCase(),me_=mpMe();if(code.length<5){mpStart('Enter the 5-character room code.',code);return}if(!window.Peer){mpStart('Multiplayer could not load on this device.');return}
+const token=mp.token,timer=setTimeout(()=>{if(mp.token===token&&!mp.players.length)mpError('Could not reach the connection service. Check your internet. It does not work inside an app preview: open the game from its website.')},12000);
+const ready=()=>{if(mp.token!==token||mp.players.length)return;clearTimeout(timer);mp.busy=false;mp.players=[{id:1,...me_}];mp.next=2;mpLobby()};
+// the direct route
+if(window.Peer){const peer=mp.peer=new Peer(MP_ID+mp.code,mpOptions());peer.on('open',ready);peer.on('connection',c=>mpAccept(c));
+peer.on('disconnected',()=>{if(mp.peer===peer&&!peer.destroyed)try{peer.reconnect()}catch(e){}});peer.on('error',()=>{})}
+// the backup route; give the direct one a moment to be first
+for(const url of mpRelays())mpRelayHost(url,token,()=>setTimeout(ready,window.Peer?1500:0))}
+function mpJoin(text){if(mp.busy)return;const code=mpClean(text,5).toUpperCase(),me_=mpMe();if(code.length<5){mpStart('Enter the 5-character room code.',code);return}
 mpBegin(false);mp.code=code;mpWait('Joining room '+esc(code)+'&hellip;');
-const peer=mp.peer=new Peer(mpOptions()),timer=setTimeout(()=>{if(mp.peer===peer&&!mp.players.length)mpError('No answer from that room. Check the code, and that the host still has the game open.')},15000);
-peer.on('open',()=>{const c=mp.link=peer.connect(MP_ID+code,{reliable:true,serialization:'json'});
-c.on('open',()=>mpSend(c,{t:'hello',v:MPV,...me_}));c.on('data',m=>{clearTimeout(timer);c.seen=Date.now();if(mp.link===c)mpFromHost(m)});
-c.on('close',()=>{if(mp.link===c)mpError('The host has left the room.')})});
-peer.on('error',e=>{if(mp.peer!==peer)return;if(e.type==='peer-unavailable'){clearTimeout(timer);mpError('No room with code '+code+'. Check it with your host.')}else if(!mp.players.length){clearTimeout(timer);mpError('Could not connect. Check your internet and try again.')}})}
+const token=mp.token,hello={t:'hello',v:MPV,...me_};let direct='not available',reached=false,fallen=false,timer=0;
+const live=()=>mp.token===token;
+const attach=c=>{mp.link=c;c.on('data',m=>{c.seen=Date.now();if(live()&&mp.link===c)mpFromHost(m)});c.on('close',()=>{if(live()&&mp.link===c)mpError('The host has left the room.')})};
+// the backup route, one relay after another
+const relay=(n)=>{if(!live()||mp.players.length)return;const urls=mpRelays();
+if(n>=urls.length){mpError(reached?'Could not find room '+code+'. Check the code, and that the host has the game open and has refreshed it. (direct: '+direct+', backup: no answer)':'This network is blocking the connection. Try another network or a phone hotspot. (direct: '+direct+', backup: unreachable)');return}
+mpWait('Trying the backup route&hellip;');
+const topic=mpTopic(),cid=mpCode()+mpCode(),sock=mpSocket(urls[n],[topic+'/host',JSON.stringify({c:cid,bye:1})]);let c=null,done=false;mp.socks.add(sock);
+const next=()=>{if(done)return;done=true;clearTimeout(wait);mp.socks.delete(sock);sock.end();relay(n+1)};
+let wait=setTimeout(next,9000),again=0;
+sock.onready=()=>sock.sub([topic+'/g/'+cid,topic+'/all']);
+sock.onsub=()=>{reached=true;const say=()=>sock.pub(topic+'/host',JSON.stringify({c:cid,m:hello}));say();again=setTimeout(()=>{if(!c&&!done&&live())say()},3000)};
+sock.onmsg=(_,t)=>{if(!live())return;const d=mpParse(t);
+if(d.bye){if(c)c.drop();return}if(!d.m)return;
+if(!c){if(d.m.t!=='you'&&d.m.t!=='no')return;done=true;clearTimeout(wait);clearTimeout(again);c=mpRelayConn(m=>sock.pub(topic+'/host',JSON.stringify({c:cid,m})),()=>sock.pub(topic+'/host',JSON.stringify({c:cid,bye:1})));attach(c)}
+c.seen=Date.now();c.emit('data',d.m)};
+sock.onclose=()=>{mp.socks.delete(sock);if(c)c.drop();else next()}};
+const fall=why=>{if(!live()||fallen||mp.link)return;fallen=true;direct=why;clearTimeout(timer);if(mp.peer){const p=mp.peer;mp.peer=null;try{p.destroy()}catch(e){}}relay(0)};
+// the direct route first: it is the quickest when it works
+if(!window.Peer){fall('not available');return}
+const peer=mp.peer=new Peer(mpOptions());timer=setTimeout(()=>fall('blocked'),7000);
+peer.on('open',()=>{if(!live()||fallen)return;const c=peer.connect(MP_ID+code,{reliable:true,serialization:'json'});
+c.on('open',()=>{if(!live()||fallen)return;clearTimeout(timer);attach(c);mpSend(c,hello);
+setTimeout(()=>{if(live()&&mp.link===c&&!mp.players.length){mp.link=null;fallen=false;fall('silent')}},6000)})});
+peer.on('error',e=>fall(e.type==='peer-unavailable'?'room not found':'no service'))}
 // ----- host side -----
 function mpSeat(team){const full=t=>mp.players.filter(p=>p.team===t).length>=2;if(!full(team))return team;for(let t=0;t<10;t++)if(!full(t))return t;return -1}
 function mpAccept(c){let id=0;
@@ -2113,7 +2168,7 @@ function mpTick(dt){if(!mp.on||!mp.live)return;
 // after your own flag the race carries on for everyone else
 if(state==='menu'){clock+=dt;for(const k of karts){if(k.net)netStep(k,dt);else{bot(k,dt);laps(k)}}collide();karts.forEach(pose);
 if(performance.now()>(mp.tableAt||0)){mp.tableAt=performance.now()+700;mpResults()}}
-const now=performance.now();if(now<mp.sendAt)return;mp.sendAt=now+(mp.host&&mp.conns.size>8?80:50);   // a full room is a lot to send from one phone
+const now=performance.now();if(now<mp.sendAt)return;mp.sendAt=now+(mp.host?(mp.conns.size>8||[...mp.conns.values()].some(c=>c.relay)?90:50):mp.link&&mp.link.relay?90:50);   // a full room is a lot to send from one phone
 
 if(mp.host)mpAll({t:'snap',k:karts.map((k,i)=>k.net&&k.net.s?[i,...k.net.s.slice(1)]:mpState(k,i))});else{const i=karts.indexOf(me);if(i>=0)mpSend(mp.link,{t:'state',s:mpState(me,i)})}}
 function mpResults(){const m=$('menu');if(!mp.on||m.className!=='results'||!karts.length)return;
@@ -2129,7 +2184,9 @@ $('won').textContent=mine===1?'You win!':tag(rows[0].k)+' wins';$('mine').textCo
 const place=m.querySelector('.place');if(place)place.textContent='P'+mine;
 const again=$('again');if(again){again.textContent=mp.host?(waiting?'End race, back to lobby':'Back to lobby'):'Waiting for host…';again.disabled=!mp.host;again.onclick=()=>{if(!mp.host)return;mpLobby();mpShare()}}}
 function mpToast(text){let e=$('mptoast');if(!e)return;e.textContent=text;e.className='on';clearTimeout(mp.toastTimer);mp.toastTimer=setTimeout(()=>e.className='',3500)}
-function mpLeave(quiet){const was=mp.phase,on=mp.on;const peer=mp.peer;mp.peer=null;mp.link=null;mp.conns=new Map();mp.players=[];mp.on=mp.host=mp.live=mp.busy=false;mp.grid=null;mp.phase='off';clearTimeout(mp.readyTimer);
+function mpLeave(quiet){const was=mp.phase,on=mp.on;const peer=mp.peer;
+if(on){const link=mp.link;mp.token=null;if(mp.host){for(const sock of mp.socks)sock.pub(mpTopic()+'/all','{"bye":1}')}else if(link&&link.relay){mp.link=null;link.close()}for(const sock of mp.socks)sock.end();mp.socks=new Set()}
+mp.peer=null;mp.link=null;mp.conns=new Map();mp.players=[];mp.on=mp.host=mp.live=mp.busy=false;mp.grid=null;mp.phase='off';clearTimeout(mp.readyTimer);
 if(peer)setTimeout(()=>{try{peer.destroy()}catch(e){}},50);
 if(on&&mp.saved){Object.assign(cfg,mp.saved);mp.saved=null;try{localStorage.gk=JSON.stringify(cfg)}catch(e){}}
 mpHide();if(on&&(was==='race'||was==='grid')){paused=false;menu()}}
