@@ -1856,6 +1856,19 @@ svg.flag {
   font-size: 20px;
   text-transform: uppercase;
 }
+.builtby {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #8f86a8;
+  opacity: 0.8;
+}
+.builtby b {
+  color: #c9c2e0;
+  font-weight: 600;
+}
 @media (max-width: 700px) {
   .setup #picker .seg {
     grid-template-columns: repeat(2, minmax(0, 1fr));

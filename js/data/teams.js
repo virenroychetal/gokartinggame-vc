@@ -81,7 +81,7 @@ const SPONSORS = [
 );
 // invented brands, styled like trackside partner boards: a luxury house as main partner, then the rest
 const PARTNERS = [
-  ['VELLARD', '#2a1a12', '#f3e3c3', 'serif', 'PARIS'],
+  ['CHETAL', '#2a1a12', '#f3e3c3', 'serif', 'PARIS'],
   ['CORSARO', '#ffd100', '#111114', 'heavy'],
   ['soluna', '#006c67', '#ffffff', 'round'],
   ['NIMBUS', '#14213d', '#ffffff', 'bold', 'CLOUD'],

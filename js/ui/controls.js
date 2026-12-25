@@ -223,7 +223,10 @@ const buzz = p => {
           t += ms;
         });
       } else {
-        nativeHaptics.vibrate({ duration: p }).catch(() => {});
+        // impact() (UIImpactFeedbackGenerator) is the low-latency API Apple built for quick UI taps;
+        // vibrate(duration) spins up a fresh CHHapticEngine every call, which is far too slow for
+        // the rapid-fire taps steering/braking buttons produce during a race
+        nativeHaptics.impact({ style: p > 20 ? 'MEDIUM' : 'LIGHT' }).catch(() => {});
       }
     } catch (e) {}
     return;

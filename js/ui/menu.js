@@ -132,7 +132,7 @@ function menu() {
     )}</div></div>
 <div class="sheet" id="settings"><div class="panel" role="dialog" aria-label="Settings"><header><h2>Settings</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header><div class="cols">
 <section><h3>Sound</h3>${sw('snd', 'Sound', 'Everything you hear')}${sw('music', 'Music', 'Menu, pause and results')}${sw('com', 'Commentary', 'Race commentator')}<div class="sw"><span>Commentator<small>Choose a voice</small></span><div class="seg" id="vo"></div></div><label class="sw"><span>Engine volume</span><input type="range" id="ev" min="0" max="1.2" step=".1"></label></section>
-<section><h3>Driving</h3><input type="checkbox" id="auto" hidden><input type="checkbox" id="tilt" hidden><div class="ctlbox" id="ctl"></div>${sw('gl', 'Guide line', 'Racing line on the road')}<input type="range" id="sens" min=".5" max="2.25" step=".25" hidden></section></div><button type="button" class="done" data-close>Done</button></div></div>`;
+<section><h3>Driving</h3><input type="checkbox" id="auto" hidden><input type="checkbox" id="tilt" hidden><div class="ctlbox" id="ctl"></div>${sw('gl', 'Guide line', 'Racing line on the road')}<input type="range" id="sens" min=".5" max="2.25" step=".25" hidden></section></div><button type="button" class="done" data-close>Done</button><small class="builtby">Built by <b>@virenroychetal</b></small></div></div>`;
   const store = () => {
     try {
       localStorage.gk = JSON.stringify(cfg);
