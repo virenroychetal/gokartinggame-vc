@@ -800,7 +800,9 @@ function buildFlat(id, time, wet) {
         obs.push(o);
         for (let h = 0; h < 3; h++) {
           o.ids.push(tyres.length);
-          tyres.push([p.clone().setY(0.3 + h * 0.45), h === 1 ? '#e8e8e8' : '#1b1b1f']);
+          // real tyre barriers are stacked worn rubber tyres, not a painted oil-drum - so each
+          // one gets its own near-black rubber shade instead of a flat black/white band
+          tyres.push([p.clone().setY(0.3 + h * 0.45), `hsl(0,0%,${(8 + rnd() * 9) | 0}%)`]);
         }
       }
     }
@@ -858,7 +860,11 @@ function buildFlat(id, time, wet) {
       m.rotation.z = yaw(i) + Math.PI;
     }
   }
-  const tm = many(new THREE.CylinderGeometry(0.75, 0.75, 0.42, 10), tyres),
+  // a torus reads as an actual tyre (open centre, rounded tread) instead of a solid oil-drum
+  // disc; it keeps the same footprint as the old cylinder so collision radii stay unchanged
+  const tireGeo = new THREE.TorusGeometry(0.54, 0.21, 8, 16);
+  tireGeo.rotateX(Math.PI / 2);
+  const tm = many(tireGeo, tyres),
     cm = many(new THREE.ConeGeometry(0.45, 1.2, 8), cones);
   for (const o of obs)
     if (o.ids)
