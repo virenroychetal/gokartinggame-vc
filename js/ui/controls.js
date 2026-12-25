@@ -133,7 +133,7 @@ function controlPicker(box) {
           ) + '<div class="meter" aria-label="Live tilt steering"><i></i><b></b></div>'
         : '') +
       two('noArrows', 'Turn arrows', 'On', 'Off') +
-      (navigator.vibrate
+      (HAS_BUZZ
         ? many(
             'buzz',
             'Vibration',
@@ -203,8 +203,32 @@ function controlPicker(box) {
     draw();
   };
 }
+// on iOS the web Vibration API doesn't exist at all (even inside the app's own WKWebView), so real
+// haptics there have to go through Capacitor's native Haptics plugin instead of navigator.vibrate
+const nativeHaptics =
+  window.Capacitor && window.Capacitor.isPluginAvailable && window.Capacitor.isPluginAvailable('Haptics')
+    ? window.Capacitor.Plugins.Haptics
+    : null;
+const HAS_BUZZ = !!(navigator.vibrate || nativeHaptics);
 const buzz = p => {
-  if (cfg.buzz !== false && navigator.vibrate)
+  if (cfg.buzz === false) return;
+  if (nativeHaptics) {
+    try {
+      if (Array.isArray(p)) {
+        // the taptic engine has no on/off-duration API like navigator.vibrate's pattern array,
+        // so approximate the rhythm with a timed series of taps instead
+        let t = 0;
+        p.forEach((ms, n) => {
+          if (n % 2 === 0) setTimeout(() => nativeHaptics.impact({ style: 'HEAVY' }).catch(() => {}), t);
+          t += ms;
+        });
+      } else {
+        nativeHaptics.vibrate({ duration: p }).catch(() => {});
+      }
+    } catch (e) {}
+    return;
+  }
+  if (navigator.vibrate)
     try {
       navigator.vibrate(p);
     } catch (e) {}
