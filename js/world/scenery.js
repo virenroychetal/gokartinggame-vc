@@ -888,6 +888,9 @@ function tufts() {
 }
 // natural ground colours in place of the poster-paint ones
 function groundColour() {
+  // Baku is a dense city-street circuit hugging the Caspian waterfront and the Old City walls,
+  // not open parkland, so it gets a neutral paved tone instead of the harbor theme's default green.
+  if (TR.venue === 'baku') return 0x8f8c84;
   const th = TR.venue === 'zandvoort' ? 'desert' : TR.theme;
   return {
     desert: 0xc7a574,
