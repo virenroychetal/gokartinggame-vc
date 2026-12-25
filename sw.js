@@ -1,11 +1,12 @@
 // GoKarto offline support: always take the newest game when online, fall back to the saved copy when not
-const CACHE = 'gokarto-4',
+const CACHE = 'gokarto-6',
   THREE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 // every file the game is made of; add new ones here
 const FILES = [
   'audio/voices.js',
   'css/style.css',
   'js/audio/brake-clip.js',
+  'js/audio/music-clips.js',
   'js/audio/commentary.js',
   'js/audio/sound.js',
   'js/audio/voice.js',
@@ -53,7 +54,8 @@ self.addEventListener('install', e => {
         'icon-192.png',
         'icon-512.png',
         'icon-maskable.png',
-        'splash.jpg',
+        'launch-bg.jpg',
+        'gokarto-logo.png',
         ...FILES
       ]);
       await fetch(THREE, { mode: 'no-cors' })

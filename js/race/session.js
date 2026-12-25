@@ -36,6 +36,7 @@ function quali(same) {
   $('menu').className = '';
   $('menu').style.display = 'none';
   $('hud').style.display = 'block';
+  musicStop(0.15);
 }
 function race() {
   hist = [];
@@ -65,6 +66,7 @@ function race() {
   go = 5.5 + Math.random() * 1.5;
   $('menu').style.display = 'none';
   $('hud').style.display = 'block';
+  musicStop(0.15);
 }
 function restartRace() {
   paused = false;

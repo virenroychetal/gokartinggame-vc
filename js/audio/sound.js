@@ -19,7 +19,8 @@ let hitNote = 0,
   amb,
   master,
   mute = cfg.sound === false,
-  steer = 0;
+  steer = 0,
+  launchPlayed = false;
 function node(type, f, dest) {
   const o = ac.createOscillator(),
     g = ac.createGain();
@@ -180,6 +181,33 @@ function audio() {
   sq = noise('bandpass', 1500, 0, true, 14);
   wg = noise('highpass', 2600, 0, true);
   wind = noise('lowpass', 500, 0, true);
+  // a short branded sting the first moment sound unlocks (the player's first tap), rather than
+  // trying to autoplay it under the splash where browsers would just block it. Hold the regular
+  // menu playlist off the whole time it's playing, so the sting is never heard layered under a song.
+  if (!launchPlayed) {
+    launchPlayed = true;
+    music.nextAt = Infinity;
+    decode('sfx__launch')
+      .then(buf => {
+        if (mute) {
+          music.nextAt = 0;
+          return;
+        }
+        const src = ac.createBufferSource(),
+          g = ac.createGain();
+        src.buffer = buf;
+        g.gain.setValueAtTime(0, ac.currentTime);
+        g.gain.linearRampToValueAtTime(0.5, ac.currentTime + 0.1);
+        g.gain.setTargetAtTime(0, ac.currentTime + buf.duration - 0.6, 0.2);
+        src.connect(g);
+        g.connect(master);
+        src.start();
+        music.nextAt = ac.currentTime + buf.duration + 0.3;
+      })
+      .catch(() => {
+        music.nextAt = 0;
+      });
+  }
 }
 // button sounds
 function uiSound(kind) {
@@ -237,9 +265,10 @@ document.addEventListener(
   },
   true
 );
-// five racing tracks for the menus, the pause screen and the results; a new one takes over as each ends
-const TRACKS_M = 5;
-let music = { src: null, g: null, i: -1, end: 0, busy: false };
+// racing tracks for the menus, the pause screen and the results; one plays all the way through,
+// fades out alone, then (after a short silent gap) the next one fades in - never two at once
+const TRACKS_M = 3;
+let music = { src: null, g: null, i: -1, end: 0, nextAt: 0, busy: false };
 function musicStop(fade) {
   const { src, g } = music;
   if (!src) return;
@@ -254,10 +283,20 @@ const musicWanted = () =>
 function musicTick() {
   if (!ac) return;
   if (!musicWanted()) {
-    musicStop(0.35);
+    musicStop(0.3);
+    music.nextAt = 0;
     return;
   }
-  if (music.busy || (music.src && ac.currentTime < music.end - 1.6)) return;
+  if (music.busy) return;
+  if (music.src) {
+    // still playing: let it run until it's nearly done, then fade it out alone
+    if (ac.currentTime >= music.end - 1.3) {
+      musicStop(1.2);
+      music.nextAt = ac.currentTime + 1.2 + 1.4; // the fade plus a brief silent gap
+    }
+    return;
+  }
+  if (ac.currentTime < music.nextAt) return;
   let i = Math.floor(Math.random() * TRACKS_M);
   if (i === music.i) i = (i + 1) % TRACKS_M;
   const data = VOX['music__' + i];
@@ -270,8 +309,7 @@ function musicTick() {
     bytes.buffer,
     buf => {
       music.busy = false;
-      if (!musicWanted()) return;
-      musicStop(1.5);
+      if (!musicWanted() || music.src) return;
       const src = ac.createBufferSource(),
         g = ac.createGain();
       src.buffer = buf;
@@ -284,6 +322,7 @@ function musicTick() {
     },
     () => {
       music.busy = false;
+      music.nextAt = ac.currentTime + 2;
     }
   );
 }
