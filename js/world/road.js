@@ -1,6 +1,6 @@
 // GoKarto: Road surface, kerbs, stands, finish line
 // Driving guide: arrows ahead of you that turn amber then red when you are too fast for what is coming
-const GN = 20,
+const GN = 11,
   GSTEP = 3;
 let guide;
 function makeGuide() {
@@ -34,7 +34,7 @@ function updateGuide() {
       over = me.v - SP[i],
       col = over > 2.5 ? [1, 0.16, 0.2] : over > -3.5 ? [1, 0.76, 0.05] : [0.1, 0.95, 0.85],
       far = Math.max(0, n * GSTEP + first - me.i - 4) / (GN * GSTEP),
-      a = 0.96 * Math.min(1, (1 - far) * 1.6) * Math.min(1, 0.25 + n / 3);
+      a = n >= GN - 2 ? 0 : 0.96 * Math.min(1, (1 - far) * 2.1) * Math.min(1, 0.25 + n / 3);
     // a slim chevron: two swept arms meeting at the tip
     const tip = at(mod(i + 1), 0, 0.09),
       tail = at(i, 0, 0.09),

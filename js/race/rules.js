@@ -18,13 +18,16 @@ function limits(k) {
     }
   } else if (k.out && o < W + 0.6) k.out = false;
 }
-function crash(k, hit, side) {
+function crash(k, hit, side, squareness = 1) {
   if (k.cool > clock || hit < 3) return;
   fxY = hgt(k.prog / DS);
   k.cool = clock + 1;
   const L = tier();
   k.v *= 1 - [0.15, 0.3, 0.5][L] * Math.min(1, hit / 15);
-  const big = hit > [20, 13, 8][L];
+  const square = Math.max(0, squareness),
+    hard = hit > [20, 13, 8][L],
+    // a hard, square, front-on hit spins you out; an equally hard but glancing/sideways one just scrubs speed
+    big = hard && square > 0.5;
   k.wob = Math.min(1, hit / 14);
   if (big) {
     k.stun = k.dur = [0.6, 1.2, 2][L];
@@ -36,15 +39,23 @@ function crash(k, hit, side) {
     spawn('glow', k.x, 0.8, k.z, 0, 0, 0, 0.15);
     if (state === 'race' && (k === me || Math.abs(k.prog - me.prog) < 60 || order().indexOf(k) < 8))
       say(k === me ? ['myspin', 'spinwhy'] : `spin:${k.name}`, k === me ? 3 : 2);
+  } else if (hard) {
+    // glancing hit: still a real knock - scrubs speed and kicks the car sideways - just no spin
+    k.v *= 1 - Math.min(0.55, 0.22 + hit / 45);
+    k.dmg = Math.max(k.dmg || 0, 0.5 + hit / 40);
+    const s = side || (Math.random() < 0.5 ? 1 : -1);
+    knock(k, Math.cos(k.h) * s, -Math.sin(k.h) * s, Math.min(7, hit * 0.3));
+    debris(k, k === me ? 8 : 5);
+    smoke(k.x, 0.5, k.z, k === me ? 7 : 4, 0.9);
   } else if (hit > 6) debris(k, 3);
   if (k === me) {
-    shake = big ? 1.6 : Math.min(0.8, 0.25 + hit / 25);
+    shake = big ? 1.6 : Math.min(1.1, 0.25 + hit / 22);
     if (big) {
       flash();
       hitNote = clock + 1.6;
     }
     crunch(hit, big);
-    buzz(big ? [120, 60, 200] : 60);
+    buzz(big ? [120, 60, 200] : hard ? [90, 70] : 60);
   } else if (me && Math.hypot(k.x - me.x, k.z - me.z) < 18) crunch(hit * 0.5, false);
 }
 // bodywork crunch: a low thump, a burst of rattle and, on a big one, a long scrape
@@ -147,17 +158,18 @@ function collide() {
         let { nx, nz: nz_, depth } = c;
         // the knock itself is judged once, from how fast they were closing
         if (!pass) {
-          const hit =
-            a.v * (Math.sin(a.h) * nx + Math.cos(a.h) * nz_) -
-            b.v * (Math.sin(b.h) * nx + Math.cos(b.h) * nz_);
+          const cosA = Math.sin(a.h) * nx + Math.cos(a.h) * nz_,
+            cosB = Math.sin(b.h) * nx + Math.cos(b.h) * nz_,
+            hit = a.v * cosA - b.v * cosB;
           if (hit > 1) {
             const push = Math.min(6, hit * 0.3),
               first = a.prog < b.prog;
             if (own) knock(a, -nx, -nz_, push * 0.6);
             if (own2) knock(b, nx, nz_, push * 0.6);
             if (hit > 3) hitSparks((a.x + b.x) / 2, (a.z + b.z) / 2, 0, 0, Math.min(18, (hit * 1.5) | 0));
-            if (own) crash(a, first ? hit : hit / 2);
-            if (own2) crash(b, first ? hit / 2 : hit);
+            // a nose-to-nose hit spins you; glancing alongside another kart (low squareness) just knocks you about
+            if (own) crash(a, first ? hit : hit / 2, undefined, Math.abs(cosA));
+            if (own2) crash(b, first ? hit / 2 : hit, undefined, Math.abs(cosB));
             if (first) {
               if (own) a.v = Math.min(a.v, Math.max(0, b.v * 0.97));
             } else if (own2) b.v = Math.min(b.v, Math.max(0, a.v * 0.97));

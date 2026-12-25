@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="css/style.css">
 </head><body>
 <canvas id="v"></canvas>
+<div id="splash"><img src="splash.jpg" alt="GoKarto"></div>
+<script>(function(){var s=document.getElementById('splash'),start=Date.now(),MIN=2600;function hide(){if(!s)return;s.style.opacity='0';setTimeout(function(){s.remove()},550)}if(document.readyState==='complete')setTimeout(hide,MIN);else window.addEventListener('load',function(){setTimeout(hide,Math.max(0,MIN-(Date.now()-start)))})})()</script>
 <div id="hud"><div id="rushbox" aria-hidden="true"><i id="rush"></i></div>
 <div id="tower"><div id="lap"></div><div id="lapbar"><i id="lapfill"></i></div><ol id="rows"></ol><div id="flap"></div></div>
 <div id="mapcard"><div id="trkhead"></div><canvas id="map" width="360" height="260" aria-label="Track map"></canvas><div id="trk"></div></div>
@@ -25,6 +27,7 @@
 <div id="mpnet"></div><div id="mp"></div><div id="mptoast" role="status"></div>
 <script src="lib/peerjs.js"></script>
 <script src="audio/voices.js"></script>
+<script src="js/audio/brake-clip.js"></script>
 <script src="js/core.js"></script>
 <script src="js/data/teams.js"></script>
 <script src="js/ui/logos.js"></script>

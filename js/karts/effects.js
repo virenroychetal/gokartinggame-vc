@@ -30,7 +30,7 @@ function fence(k, i) {
     k.kx = -nx * Math.min(9, hit * 0.45);
     k.kz = -nz_ * Math.min(9, hit * 0.45);
     const squareness = Math.min(1, into);
-    crash(k, hit, Math.sin(rel) * side > 0 ? 1 : -1);
+    crash(k, hit, Math.sin(rel) * side > 0 ? 1 : -1, squareness);
     k.v *= 1 - 0.45 * squareness;
   }
   // bounce: leave along the barrier, angled back towards the road
@@ -54,8 +54,7 @@ function fxKit() {
       g.add(o);
       return { o, life: 0, v: new V(), max: 1 };
     });
-  const sg = new THREE.BoxGeometry(0.016, 0.016, 0.5),
-    sm = basic(0xff9a1f);
+  const sg = new THREE.BoxGeometry(0.02, 0.02, 0.6);
   const bg = new THREE.BufferGeometry();
   bg.setAttribute(
     'position',
@@ -81,7 +80,14 @@ function fxKit() {
   const mg = new THREE.PlaneGeometry(0.2, 1);
   mg.rotateX(-Math.PI / 2);
   return (FX = {
-    spark: make(110, () => new THREE.Mesh(sg, sm)),
+    spark: make(
+      130,
+      () =>
+        new THREE.Mesh(
+          sg,
+          basic(0xffcf6b, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+        )
+    ),
     puff: make(
       90,
       () =>
@@ -117,19 +123,27 @@ function spawn(kind, x, y, z, vx, vy, vz, life) {
   p.o.visible = true;
   return p;
 }
+const SPARK_HOT = [0xfff6d9, 0xffe49a, 0xffb347, 0xff7a1f];
 function hitSparks(x, z, nx, nz_, n) {
-  if (n > 8) spawn('glow', x, 0.6, z, 0, 0, 0, 0.14);
-  for (let i = 0; i < n; i++)
-    spawn(
+  if (n > 8) spawn('glow', x, 0.6, z, 0, 0, 0, 0.14).size = 1 + Math.min(1, n / 30);
+  else if (n > 3) spawn('glow', x, 0.55, z, 0, 0, 0, 0.1).size = 0.55;
+  for (let i = 0; i < n; i++) {
+    const p = spawn(
       'spark',
       x,
-      0.3 + Math.random() * 0.35,
+      0.25 + Math.random() * 0.4,
       z,
-      nx * (4 + Math.random() * 9) + (Math.random() - 0.5) * 11,
-      0.5 + Math.random() * 5,
-      nz_ * (4 + Math.random() * 9) + (Math.random() - 0.5) * 11,
-      0.16 + Math.random() * 0.3
-    ).o.scale.set(1, 1, 0.5 + Math.random());
+      nx * (4 + Math.random() * 11) + (Math.random() - 0.5) * 13,
+      0.6 + Math.random() * 6.5,
+      nz_ * (4 + Math.random() * 11) + (Math.random() - 0.5) * 13,
+      0.18 + Math.random() * 0.38
+    );
+    // hottest, whitest sparks are rare; most cool to orange - a believable shower, not a flat color
+    const heat = Math.random() * Math.random();
+    p.o.material.color.setHex(SPARK_HOT[Math.min(3, (((1 - heat) * 4) | 0))]);
+    p.o.material.opacity = 1;
+    p.o.scale.set(0.8 + heat * 0.6, 0.8 + heat * 0.6, 0.4 + Math.random() * 1.1);
+  }
 }
 function smoke(x, y, z, n, size = 1) {
   for (let i = 0; i < n; i++) {
@@ -219,7 +233,7 @@ function fxStep(dt) {
         continue;
       }
       if (kind === 'glow') {
-        p.o.scale.setScalar(1 + (1 - q) * 2.4);
+        p.o.scale.setScalar((p.size || 1) * (1 + (1 - q) * 2.4));
         p.o.material.opacity = q;
         continue;
       }
@@ -235,9 +249,11 @@ function fxStep(dt) {
         p.v.x *= 0.7;
         p.v.z *= 0.7;
       }
-      if (kind === 'spark')
+      if (kind === 'spark') {
         p.o.lookAt(p.o.position.x + p.v.x, p.o.position.y + p.v.y, p.o.position.z + p.v.z);
-      else if (kind === 'puff') {
+        // a hot spark fades fast right at the end rather than popping off
+        p.o.material.opacity = Math.min(1, q * 2.4);
+      } else if (kind === 'puff') {
         p.o.scale.setScalar(p.size * (0.7 + (1 - q) * 2));
         p.o.position.y = Math.max(p.o.position.y, p.floor + p.o.scale.x * 0.45);
         const gap = cam.position.distanceTo ? cam.position.distanceTo(p.o.position) : 20;

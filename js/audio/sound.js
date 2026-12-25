@@ -373,13 +373,38 @@ function mixRivals() {
   });
 }
 let soundAt = 0;
+// a real tyre-screech sample, looped and pitch-varied with brake intensity - falls back to synthesized
+// noise if the clip hasn't decoded yet (or can't), so braking never goes silent
+function brakeClipLoop() {
+  const g = ac.createGain();
+  g.gain.value = 0;
+  g.connect(out);
+  decode('sfx__brake')
+    .then(b => {
+      const s = ac.createBufferSource();
+      s.buffer = b;
+      s.loop = true;
+      s.loopStart = 0;
+      s.loopEnd = b.duration;
+      s.playbackRate.value = 0.92;
+      s.connect(g);
+      s.start(0, Math.random() * b.duration);
+      g.rate = s.playbackRate;
+    })
+    .catch(() => {});
+  return g;
+}
 let skid = null,
   skidNear = null,
+  skidFallback = null,
+  skidNearFallback = null,
   skidAt = 0;
 function brakeSound() {
   if (!skid) {
-    skid = noise('bandpass', 1150, 0, true, 11);
-    skidNear = noise('bandpass', 1450, 0, true, 11);
+    skid = brakeClipLoop();
+    skidNear = brakeClipLoop();
+    skidFallback = noise('bandpass', 1150, 0, true, 11);
+    skidNearFallback = noise('bandpass', 1450, 0, true, 11);
   }
   const now = ac.currentTime,
     dt = Math.min(0.2, now - skidAt) || 0.05;
@@ -390,6 +415,9 @@ function brakeSound() {
       ? Math.min(1, (me.v / VMAX - 0.3) * 2.2)
       : 0;
   to(skid.gain, mine * 1.5, mine ? 0.03 : 0.09);
+  // the synthesized layer stands in only until the sample has decoded, then stays silent
+  to(skidFallback.gain, skid.rate ? 0 : mine * 1.1, mine ? 0.03 : 0.09);
+  if (skid.rate) to(skid.rate, 0.85 + mine * 0.22, 0.1);
   let near = 0;
   for (const k of karts) {
     if (k === me) continue;
@@ -402,6 +430,8 @@ function brakeSound() {
     }
   }
   to(skidNear.gain, near * 0.9, near ? 0.04 : 0.1);
+  to(skidNearFallback.gain, skidNear.rate ? 0 : near * 0.7, near ? 0.04 : 0.1);
+  if (skidNear.rate) to(skidNear.rate, 0.88 + near * 0.3, 0.1);
 }
 function sound() {
   if (!ac || ac.currentTime < soundAt) return;
@@ -410,7 +440,15 @@ function sound() {
   to(out.gain, (on || podiumOn) && !mute ? 0.95 : 0, 0.12);
   to(amb.gain, (on || podiumOn) && !mute ? (performance.now() < voice.until ? 0.45 : 1) : 0, 0.25);
   if (podiumOn) {
-    for (const g of [eng.g, ...rivals.map(r => r.g), sq, wg, wind, bg, ...(skid ? [skid, skidNear] : [])])
+    for (const g of [
+      eng.g,
+      ...rivals.map(r => r.g),
+      sq,
+      wg,
+      wind,
+      bg,
+      ...(skid ? [skid, skidNear, skidFallback, skidNearFallback] : [])
+    ])
       to(g.gain, 0);
     to(cg.gain, 0.55, 0.4);
   }

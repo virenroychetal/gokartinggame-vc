@@ -1,4 +1,6 @@
 // GoKarto: How your kart and the computer drivers move
+// most races start clean; only sometimes does the grid bunch up and scrap at the first corner
+let startCaution = true;
 function drive(k, dt) {
   const left = keys.L || keys.ArrowLeft,
     right = keys.R || keys.ArrowRight,
@@ -20,7 +22,7 @@ function drive(k, dt) {
     (off ? 17 : VMAX * (env.wet ? 0.93 : 1) * (draft ? 1.07 : 1)) *
     (k.dmg > 0 ? 0.74 : 1) *
     (1 - 0.8 * grade(k.prog / DS));
-  if (brake) k.v -= 28 * grip * dt;
+  if (brake) k.v -= (34 + 12 * Math.min(1, k.v / VMAX)) * grip * dt;
   else if (gas && k.v < top) k.v += 27 * (env.wet ? 0.82 : 1) * (1 - k.v / (top * 1.12)) * dt;
   else k.v -= 5 * dt;
   if (k.v > top) k.v -= (off ? 25 : 6) * dt;
@@ -70,7 +72,10 @@ function bot(k, dt) {
     band *
     (1 - 0.8 * grade(k.prog / DS));
   if (ahead) {
-    if (!(k.dodge > clock)) {
+    // right off the line everyone is bunched nose-to-tail; darting sideways then is what causes the pileups.
+    // most races, hold your line until the grid has spread out - some races, let the old eager swerve stand.
+    const settled = state !== 'race' || clock > 2.2 || !startCaution;
+    if (settled && !(k.dodge > clock)) {
       k.lane = ahead.off > 0 ? ahead.off - 3.5 : ahead.off + 3.5;
       k.dodge = clock + 1.5;
     }

@@ -56,6 +56,8 @@ function race() {
   audio();
   steer = 0;
   lit = 0;
+  // most grids stay cautious through the first corner; every so often, let them scrap for position like before
+  startCaution = Math.random() < 0.72;
   const slot = grid.findIndex(d => d.isMe) + 1;
   if (slot > 1) say(`mygrid${slot}`, 2);
   state = 'lights';
