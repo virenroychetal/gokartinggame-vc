@@ -1,0 +1,6 @@
+{
+  "name": "gokarto",
+  "private": true,
+  "scripts": { "check": "node tools/check.js", "start": "npx --yes serve ." },
+  "devDependencies": { "eslint": "^9.0.0", "globals": "^15.0.0" }
+}

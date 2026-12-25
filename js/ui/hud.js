@@ -19,7 +19,11 @@ const FLAGS = {
   jp: '<path fill="#fff" d="M0 0h24v16H0z"/><circle cx="12" cy="8" r="4.6" fill="#bc002d"/>',
   ae: '<path fill="#00732f" d="M0 0h24v5.33H0z"/><path fill="#fff" d="M0 5.33h24v5.34H0z"/><path fill="#111" d="M0 10.67h24V16H0z"/><path fill="#f00" d="M0 0h6v16H0z"/>',
   in: '<path fill="#ff9933" d="M0 0h24v5.33H0z"/><path fill="#fff" d="M0 5.33h24v5.34H0z"/><path fill="#138808" d="M0 10.67h24V16H0z"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width=".8"/>',
-  at: '<path fill="#ed2939" d="M0 0h24v16H0z"/><path fill="#fff" d="M0 5.33h24v5.34H0z"/>'
+  at: '<path fill="#ed2939" d="M0 0h24v16H0z"/><path fill="#fff" d="M0 5.33h24v5.34H0z"/>',
+  hu: '<path fill="#ce2939" d="M0 0h24v5.33H0z"/><path fill="#fff" d="M0 5.33h24v5.34H0z"/><path fill="#436f4d" d="M0 10.67h24V16H0z"/>',
+  my: '<path fill="#010066" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="1.45" d="M0 2.2h24M0 5.1h24M0 8h24M0 10.9h24M0 13.8h24"/><path fill="#010066" d="M0 0h11v8H0z"/><circle cx="4.6" cy="4" r="2.4" fill="#ffcc00"/><circle cx="5.6" cy="4" r="2" fill="#010066"/><path fill="#ffcc00" d="M8.3 1.6l.6 1.5 1.5-.7-.7 1.5 1.5.6-1.5.7.7 1.5-1.5-.6-.6 1.5-.7-1.5-1.5.6.7-1.5-1.5-.7 1.5-.6z"/>',
+  tr: '<path fill="#e30a17" d="M0 0h24v16H0z"/><circle cx="9.3" cy="8" r="3.4" fill="#fff"/><circle cx="10.3" cy="8" r="2.8" fill="#e30a17"/><path fill="#fff" d="M14.6 5.3l.9 2.1 2.3.2-1.7 1.5.5 2.3-2-1.2-2 1.2.5-2.3-1.7-1.5 2.3-.2z"/>',
+  es: '<path fill="#aa151b" d="M0 0h24v16H0z"/><path fill="#f1bf00" d="M0 4h24v8H0z"/>'
 };
 const flag = t =>
   `<svg class="flag" viewBox="0 0 24 16" role="img" aria-label="${t.country}">${FLAGS[t.cc]}</svg>`;

@@ -494,7 +494,7 @@ function buildFlat(id, time, wet) {
       }
     }
   // sponsor hoardings along the barrier, a catch fence above them, painted run-off at the corners
-  const STREET = ['monaco', 'baku', 'singapore', 'vegas'].includes(TR.venue);
+  const STREET = ['monaco', 'baku', 'singapore', 'vegas', 'madring'].includes(TR.venue);
   const boards = canvasTex(4096, 64, d => {
     const at_ = i => (i % 2 ? PARTNERS[1 + ((i >> 1) % (PARTNERS.length - 1))] : MAIN);
     if (STREET) {
@@ -1373,6 +1373,29 @@ function buildFlat(id, time, wet) {
       box(o * 2 + 1, 0.8, DS * 4, 0x55555f, 0, 8.4, 0, g);
       const l = box(3, 0.15, 1, 0, 0, 7.9, 0, g);
       l.material = basic(0xffe9a8);
+    }
+  }
+  if (TR.venue === 'madring') {
+    // two overhead motorway tunnels; the roof sits well above real scale so the chase camera never clips it
+    const o = W + M + 1.6,
+      roofY = 15.5;
+    for (const start of [0.06, 0.46]) {
+      const s = Math.round(N * start);
+      for (let i = s; i < s + 44; i += 7) {
+        if (!clear_(at(i, o + 2), o) || !clear_(at(i, -o - 2), o)) continue;
+        const g = group(i, 0);
+        for (const x of [-o, o]) box(1.4, roofY, 1.6, 0x8f949c, x, roofY / 2, 0, g);
+        box(o * 2 + 1.4, 1, DS * 4, 0x7a7f88, 0, roofY + 0.5, 0, g);
+      }
+    }
+    // the banked sweep of Turn 12: a curved spectator terrace rising on the outside edge
+    const bendAt = Math.round(N * 0.835),
+      side = K[bendAt] > 0 ? -1 : 1;
+    for (let i = bendAt - 20; i < bendAt + 20; i += 3) {
+      if (!clear_(at(i, side * (o + 8)), 8)) continue;
+      const g = group(i, side * (o + 3));
+      box(6, 0.6, 2.6, 0xc9a227, 0, 0.3, 0, g);
+      for (let t = 1; t < 5; t++) box(6, 0.5, 2.3 - t * 0.35, 0xd8d8de, 0, 0.3 + t * 0.55, -t * 1.1, g);
     }
   }
 

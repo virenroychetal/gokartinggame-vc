@@ -113,6 +113,62 @@ const ELEV = {
     [0.77, 3],
     [0.9, 1]
   ],
+  // old-school flow through gentle rolling hills, rising into the uphill chicane
+  imola: [
+    [0, 3],
+    [0.12, 1],
+    [0.28, 5],
+    [0.4, 8],
+    [0.5, 11],
+    [0.6, 7],
+    [0.72, 3],
+    [0.85, 1],
+    [0.95, 4]
+  ],
+  // mostly flat tropical lowland, barely any relief
+  monsoon: [
+    [0, 1],
+    [0.25, 2],
+    [0.5, 0],
+    [0.75, 2],
+    [0.92, 1]
+  ],
+  // rolling olive hills climbing to the sweeping corner, then back down
+  bosphorus: [
+    [0, 4],
+    [0.15, 8],
+    [0.3, 14],
+    [0.45, 18],
+    [0.6, 15],
+    [0.72, 9],
+    [0.85, 3],
+    [0.95, 1]
+  ],
+  // sharp downhill drop mid-lap, climbing back up through the banked curve
+  madring: [
+    [0, 14],
+    [0.1, 12],
+    [0.22, 4],
+    [0.32, 0],
+    [0.5, 2],
+    [0.65, 6],
+    [0.78, 11],
+    [0.9, 14]
+  ],
+  // a natural bowl: the start/finish sits on the rim, the track dips into the valley at the hairpin
+  danube: [
+    [0, 9],
+    [0.06, 9],
+    [0.12, 3],
+    [0.18, 0],
+    [0.3, 2],
+    [0.45, 6],
+    [0.55, 9],
+    [0.68, 5],
+    [0.8, 2],
+    [0.9, 6],
+    [0.97, 9]
+  ],
   sakhir: [
     [0, 2],
     [0.11, 0],

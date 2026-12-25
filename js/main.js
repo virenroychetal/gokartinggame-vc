@@ -9,7 +9,7 @@ if (typeof location !== 'undefined')
     }
     const line = mp.host ? Math.max(0, ...mp.players.map(p => p.ms || 0)) : mp.rtt || 0,
       relay = mp.host ? [...mp.conns.values()].some(c => c.relay) : mp.link && mp.link.relay;
-    e.textContent = `${relay ? 'Backup route' : 'Direct'} · ${line} ms · ${mp.fps || '–'} fps`;
+    e.textContent = `${relay ? 'relay' : 'direct'} ${line}ms ${mp.fps || '–'}fps`;
     e.className = line > 350 || (mp.fps && mp.fps < 25) ? 'on poor' : 'on';
   }, 500);
 // a connection that has gone silent is closed on either side

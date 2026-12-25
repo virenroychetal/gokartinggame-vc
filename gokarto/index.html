@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>GoKarto</title>
+<script id="wrap">if(window.top===window&&/(github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname)&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600){window.stop();location.replace('play.html'+location.search)}</script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="GoKarto"><meta name="theme-color" content="#0c0a16">
+<script id="swreg">if('serviceWorker'in navigator&&/(github\.io|^localhost|^127\.0\.0\.1)$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<meta name="claude:search" content="GoKarto is a 3D go-kart racing game in the browser. Pick a team, set a qualifying lap, then race nineteen rivals on circuits inspired by places around the world, with day, night and rain. An arcade kart racer with touch and keyboard controls.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="claude:search" content="A low-poly 3D formula-style kart racing game. Pick a team, qualify, then race 19 computer drivers on a choice of three circuits, morning, evening or night, dry or wet, with grandstand crowds, crashes and engine sound, with touch, tilt or keyboard controls.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<canvas id="v"></canvas>
+<div id="hud"><div id="rushbox" aria-hidden="true"><i id="rush"></i></div>
+<div id="tower"><div id="lap"></div><div id="lapbar"><i id="lapfill"></i></div><ol id="rows"></ol><div id="flap"></div></div>
+<div id="mapcard"><div id="trkhead"></div><canvas id="map" width="360" height="260" aria-label="Track map"></canvas><div id="trk"></div></div>
+<button id="pause" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+<div id="corner" hidden></div><div id="plate"></div><div id="hit" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gkmetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5fa"/><stop offset=".45" stop-color="#b9bccb"/><stop offset=".6" stop-color="#dfe1ea"/><stop offset="1" stop-color="#8d90a2"/></linearGradient></defs></svg><button class="c st" id="L" aria-label="Steer left"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M29 10 15 24l14 14"/></svg></button><button class="c st" id="R" aria-label="Steer right"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10l14 14-14 14"/></svg></button><div class="meter" aria-hidden="true"><i></i><b></b></div><button class="c ped" id="B" aria-label="Brake"><svg viewBox="0 0 84 66" aria-hidden="true"><rect x="2" y="2" width="80" height="62" rx="10" fill="url(#gkmetal)" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/><circle cx="12" cy="13" r="3.4" fill="#2a2a36"/><circle cx="12" cy="14" r="2.2" fill="#55586a"/><circle cx="27" cy="13" r="3.4" fill="#2a2a36"/><circle cx="27" cy="14" r="2.2" fill="#55586a"/><circle cx="42" cy="13" r="3.4" fill="#2a2a36"/><circle cx="42" cy="14" r="2.2" fill="#55586a"/><circle cx="57" cy="13" r="3.4" fill="#2a2a36"/><circle cx="57" cy="14" r="2.2" fill="#55586a"/><circle cx="72" cy="13" r="3.4" fill="#2a2a36"/><circle cx="72" cy="14" r="2.2" fill="#55586a"/><circle cx="12" cy="24" r="3.4" fill="#2a2a36"/><circle cx="12" cy="25" r="2.2" fill="#55586a"/><circle cx="27" cy="24" r="3.4" fill="#2a2a36"/><circle cx="27" cy="25" r="2.2" fill="#55586a"/><circle cx="42" cy="24" r="3.4" fill="#2a2a36"/><circle cx="42" cy="25" r="2.2" fill="#55586a"/><circle cx="57" cy="24" r="3.4" fill="#2a2a36"/><circle cx="57" cy="25" r="2.2" fill="#55586a"/><circle cx="72" cy="24" r="3.4" fill="#2a2a36"/><circle cx="72" cy="25" r="2.2" fill="#55586a"/><circle cx="12" cy="35" r="3.4" fill="#2a2a36"/><circle cx="12" cy="36" r="2.2" fill="#55586a"/><circle cx="27" cy="35" r="3.4" fill="#2a2a36"/><circle cx="27" cy="36" r="2.2" fill="#55586a"/><circle cx="42" cy="35" r="3.4" fill="#2a2a36"/><circle cx="42" cy="36" r="2.2" fill="#55586a"/><circle cx="57" cy="35" r="3.4" fill="#2a2a36"/><circle cx="57" cy="36" r="2.2" fill="#55586a"/><circle cx="72" cy="35" r="3.4" fill="#2a2a36"/><circle cx="72" cy="36" r="2.2" fill="#55586a"/><rect x="10" y="54" width="64" height="4" rx="2" fill="#3a3c4a"/><rect x="10" y="46" width="64" height="4" rx="2" fill="#3a3c4a"/></svg><span aria-hidden="true">B</span></button><button class="c ped" id="G" aria-label="Accelerate"><svg viewBox="0 0 58 104" aria-hidden="true"><rect x="2" y="2" width="54" height="100" rx="10" fill="url(#gkmetal)" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/><circle cx="12" cy="13" r="3.4" fill="#2a2a36"/><circle cx="12" cy="14" r="2.2" fill="#55586a"/><circle cx="29" cy="13" r="3.4" fill="#2a2a36"/><circle cx="29" cy="14" r="2.2" fill="#55586a"/><circle cx="46" cy="13" r="3.4" fill="#2a2a36"/><circle cx="46" cy="14" r="2.2" fill="#55586a"/><circle cx="12" cy="24" r="3.4" fill="#2a2a36"/><circle cx="12" cy="25" r="2.2" fill="#55586a"/><circle cx="29" cy="24" r="3.4" fill="#2a2a36"/><circle cx="29" cy="25" r="2.2" fill="#55586a"/><circle cx="46" cy="24" r="3.4" fill="#2a2a36"/><circle cx="46" cy="25" r="2.2" fill="#55586a"/><circle cx="12" cy="35" r="3.4" fill="#2a2a36"/><circle cx="12" cy="36" r="2.2" fill="#55586a"/><circle cx="29" cy="35" r="3.4" fill="#2a2a36"/><circle cx="29" cy="36" r="2.2" fill="#55586a"/><circle cx="46" cy="35" r="3.4" fill="#2a2a36"/><circle cx="46" cy="36" r="2.2" fill="#55586a"/><circle cx="12" cy="46" r="3.4" fill="#2a2a36"/><circle cx="12" cy="47" r="2.2" fill="#55586a"/><circle cx="29" cy="46" r="3.4" fill="#2a2a36"/><circle cx="29" cy="47" r="2.2" fill="#55586a"/><circle cx="46" cy="46" r="3.4" fill="#2a2a36"/><circle cx="46" cy="47" r="2.2" fill="#55586a"/><circle cx="12" cy="57" r="3.4" fill="#2a2a36"/><circle cx="12" cy="58" r="2.2" fill="#55586a"/><circle cx="29" cy="57" r="3.4" fill="#2a2a36"/><circle cx="29" cy="58" r="2.2" fill="#55586a"/><circle cx="46" cy="57" r="3.4" fill="#2a2a36"/><circle cx="46" cy="58" r="2.2" fill="#55586a"/><rect x="10" y="92" width="38" height="4" rx="2" fill="#3a3c4a"/><rect x="10" y="84" width="38" height="4" rx="2" fill="#3a3c4a"/><rect x="10" y="76" width="38" height="4" rx="2" fill="#3a3c4a"/></svg><span aria-hidden="true">A</span></button>
+</div>
+<div id="turn"><svg viewBox="0 0 100 100"></svg><b></b></div>
+<div id="msg"></div><div id="cele" aria-live="polite"></div><div id="menu"></div><div id="rot">Turn your phone sideways to race</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="mpnet"></div><div id="mp"></div><div id="mptoast" role="status"></div>
+<script src="lib/peerjs.js"></script>
+<script src="audio/voices.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data/teams.js"></script>
+<script src="js/ui/logos.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/data/tracks.js"></script>
+<script src="js/world/scenery.js"></script>
+<script src="js/world/engine.js"></script>
+<script src="js/world/road.js"></script>
+<script src="js/world/crowd.js"></script>
+<script src="js/world/terrain.js"></script>
+<script src="js/world/landmarks.js"></script>
+<script src="js/world/build.js"></script>
+<script src="js/world/weather.js"></script>
+<script src="js/karts/models.js"></script>
+<script src="js/ui/showroom.js"></script>
+<script src="js/ui/controls.js"></script>
+<script src="js/karts/kart.js"></script>
+<script src="js/audio/sound.js"></script>
+<script src="js/data/drivers.js"></script>
+<script src="js/audio/voice.js"></script>
+<script src="js/data/commentary-lines.js"></script>
+<script src="js/audio/commentary.js"></script>
+<script src="js/race/rules.js"></script>
+<script src="js/race/session.js"></script>
+<script src="js/race/finish.js"></script>
+<script src="js/ui/menu.js"></script>
+<script src="js/karts/effects.js"></script>
+<script src="js/karts/driving.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/race/loop.js"></script>
+<script src="js/net/connection.js"></script>
+<script src="js/net/lobby.js"></script>
+<script src="js/main.js"></script>
+<script>if(typeof frame!=='function'||typeof menu!=='function')document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;inset:auto 16px 16px;z-index:99;color:#fff;background:#b3141c;padding:12px;border-radius:10px;font:14px sans-serif">Some game files did not load. Check your connection and reload.</p>')</script></body></html>

@@ -834,7 +834,7 @@ function contact(list) {
 function tufts() {
   if (env.wet && env.time === 'night') return;
   const th = TR.theme,
-    paved = ['monaco', 'singapore', 'vegas', 'baku', 'yas'].includes(TR.venue);
+    paved = ['monaco', 'singapore', 'vegas', 'baku', 'yas', 'madring'].includes(TR.venue);
   if (paved || th === 'desert') return;
   const tex = skinTex('tuft', 128, 64, (d, r, w, h) => {
     d.clearRect(0, 0, w, h);

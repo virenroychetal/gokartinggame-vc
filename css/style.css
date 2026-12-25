@@ -2977,13 +2977,6 @@ svg.flag {
     width: 42px;
     height: 42px;
   }
-  #mpnet.on {
-    left: 50%;
-    top: auto;
-    bottom: calc(4px + var(--sa-bottom, env(safe-area-inset-bottom, 0px)));
-    transform: translateX(-50%);
-    font-size: 11px;
-  }
 }
 .ctl {
   display: flex;
@@ -3631,14 +3624,17 @@ textarea,
 #mpnet.on {
   display: block;
   position: fixed;
-  left: calc(var(--sa-left, env(safe-area-inset-left, 0px)) + 204px);
-  top: 8px;
+  right: calc(max(10px, var(--sa-right, env(safe-area-inset-right, 0px))) + 252px);
+  top: calc(8px + var(--sa-top, env(safe-area-inset-top, 0px)));
   z-index: 20;
+  max-width: 94px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: #0c0a16c0;
-  border-radius: 20px;
-  padding: 2px 12px;
+  border-radius: 10px;
+  padding: 1px 8px;
   font:
-    700 13px 'Barlow Condensed',
+    700 10px 'Barlow Condensed',
     sans-serif;
   color: #9be8b0;
   pointer-events: none;

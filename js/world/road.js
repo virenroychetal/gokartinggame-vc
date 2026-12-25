@@ -244,7 +244,7 @@ function ribbonFlat(cols, unit, tex, color) {
 }
 // ground, sand, paving and sea get their grain once the world is built
 function dressWorld() {
-  const paved = ['monaco', 'singapore', 'vegas', 'baku', 'yas'].includes(TR.venue),
+  const paved = ['monaco', 'singapore', 'vegas', 'baku', 'yas', 'madring'].includes(TR.venue),
     kind = paved ? 'pave' : TR.theme === 'desert' || TR.venue === 'zandvoort' ? 'sand' : 'grass';
   for (const o of world.children) {
     const g = o.geometry;
