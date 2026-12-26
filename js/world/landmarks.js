@@ -917,6 +917,42 @@ function venue() {
       })
     );
   }
+  if (v === 'bosphorus') {
+    // real Istanbul Park's skyline is dominated by a pair of seven-floor paddock towers for
+    // VIPs and media - this stands in for the alpine chalets/cable car removed from this venue
+    block(0.08, 20, g => {
+      for (const x of [-9, 9]) {
+        const t_ = G(x, 0, 0, g);
+        box(7, 24, 7, 0xcfd6de, 0, 12, 0, t_);
+        for (let f = 1; f < 7; f++) box(7.2, 0.3, 7.2, 0x4a6a85, 0, f * 3.3, 0, t_);
+        box(7.4, 1, 7.4, 0xc8102e, 0, 24.5, 0, t_);
+      }
+    });
+    banner(0.02, 'BOSPHORUS EIGHT', '#c8102e');
+    flagsAt(0.55, d => {
+      d.fillStyle = '#e30a17';
+      d.fillRect(0, 0, 64, 44);
+      d.fillStyle = '#ffffff';
+      d.beginPath();
+      d.arc(24, 22, 9, 0, Math.PI * 2);
+      d.fill();
+      d.fillStyle = '#e30a17';
+      d.beginPath();
+      d.arc(27, 22, 7.2, 0, Math.PI * 2);
+      d.fill();
+      d.fillStyle = '#ffffff';
+      d.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5,
+          r = i % 2 ? 2.4 : 5.5,
+          px = 40 + Math.cos(a) * r,
+          py = 22 + Math.sin(a) * r;
+        i ? d.lineTo(px, py) : d.moveTo(px, py);
+      }
+      d.closePath();
+      d.fill();
+    });
+  }
 }
 
 function build(id, time, wet) {
