@@ -971,6 +971,37 @@ function venue() {
       d.fillRect(0, 11, 64, 22);
     });
   }
+  if (v === 'monsoon') {
+    // Sepang-style grandstands with canopies shaped like palm-oil-tree leaves, built on
+    // the plantation the circuit replaced (see the 'monsoon' flora override above)
+    block(0.5, 24, g => {
+      for (let i = -2; i <= 2; i++) {
+        const a = i * 0.26,
+          s = G(Math.sin(a) * 34, 0, Math.cos(a) * 34 - 20, g);
+        s.rotation.y = a;
+        box(6, 7, 11, 0xd8d0bc, 0, 3.5, 0, s);
+        const leaf = mesh(new THREE.ConeGeometry(5, 1.4, 4), 0x2f7d3a, 0, 7.6, -1, s);
+        leaf.rotation.set(0.5, Math.PI / 4, 0);
+      }
+    });
+    banner(0.1, 'MONSOON TWIN', '#cc0000');
+    flagsAt(0.7, d => {
+      ['#cc0000', '#ffffff'].forEach((c, i) => {
+        d.fillStyle = c;
+        for (let s = i; s < 8; s += 2) d.fillRect(0, s * 5.5, 64, 5.5);
+      });
+      d.fillStyle = '#010066';
+      d.fillRect(0, 0, 28, 22);
+      d.fillStyle = '#ffcc00';
+      d.beginPath();
+      d.arc(14, 11, 7, 0, Math.PI * 2);
+      d.fill();
+      d.fillStyle = '#010066';
+      d.beginPath();
+      d.arc(17, 11, 5.6, 0, Math.PI * 2);
+      d.fill();
+    });
+  }
 }
 
 function build(id, time, wet) {

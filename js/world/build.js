@@ -1447,7 +1447,11 @@ function buildFlat(id, time, wet) {
             ? 'dunes'
             : TR.venue === 'baku'
               ? 'harbor'
-              : TR.theme,
+              : // Sepang-style Monsoon Twin is built on a palm-oil plantation, not temperate
+                // forest - give it the tropical palm flora used by the marina/coastal venues
+                TR.venue === 'monsoon'
+                ? 'marina'
+                : TR.theme,
       bins = {},
       put = (k, p, c, ry = 0, s = 1) => (bins[k] = bins[k] || []).push([p, c, ry, s]),
       off = (p, x, y, z, s = 1) => p.clone().add(new V(x * s, y * s, z * s)),
