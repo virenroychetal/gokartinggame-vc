@@ -60,10 +60,14 @@ function buildFlat(id, time, wet) {
   MX = p => 150 + (p.x - (x0 + x1) / 2) * sc;
   MZ = p => 105 + (p.z - (z0 + z1) / 2) * sc;
 
-  // Imola's sky/horizon art uses the forest palette (green rolling hills) instead of the
-  // harbor theme's pastel waterfront city, matching the ground/water fixes already applied
-  // for this venue - it's countryside, not a coast.
-  const skyTheme = TR.venue === 'imola' ? 'forest' : TR.theme,
+  // These venues share a theme bucket that doesn't match their real geography, and the
+  // harbor/alpine horizon art paints an actual sea or snow-capped mountains as part of its
+  // 2D skybox texture (see the sea()/land() calls in scenery.js) - separate from, and in
+  // addition to, the 3D ground/water fixes already applied to these venues. Giving them the
+  // forest palette (green rolling land, no water, no snow peaks) instead fixes the horizon
+  // picture itself: Imola and Madring are landlocked, and Bosphorus (Istanbul Park) is hilly
+  // countryside, explicitly compared to Spa, not the actual Alps.
+  const skyTheme = ['imola', 'madring', 'bosphorus'].includes(TR.venue) ? 'forest' : TR.theme,
     S = Object.assign({}, SKIES[time], skyFor(skyTheme, time, wet)),
     night = time === 'night',
     grey = new THREE.Color(night ? 0x151a24 : 0x7b8491),

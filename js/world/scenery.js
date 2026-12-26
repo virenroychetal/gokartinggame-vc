@@ -1237,29 +1237,34 @@ function horizonTex(theme, time, wet) {
                 ? land('hills', { amp: 4.4, wood: 0.38, base: 0.4, seed: 5, tree: [34, 62, 38] })
                 : land('hills', { amp: 2, wood: 0.5, seed: 37 })
         );
-      // a hill town with its bell tower
-      for (const u of [0.18, 0.66]) {
-        for (let i = 0; i < 20; i++) {
-          const x = u * W_ + r() * 220,
-            y = B - 40 - r() * 34,
-            w = 9 + r() * 12;
-          box_(x, y, w, 11, [0xf2d7a6, 0xe9b384, 0xf4ead8][i % 3], 0.22);
-          d.fillStyle = tone(0xb4553a, 0.22);
+      // a hill town with its bell tower - this is a generic, unrelated motif that would
+      // duplicate or clash with venues that already have their own specific landmarks here
+      // (Imola's vineyard/farmhouse) or don't suit it at all: Monsoon Twin (tropical
+      // Malaysia), Bosphorus (Istanbul hillside) and Madring (central Madrid) - see
+      // build.js's skyTheme override for why these three share the forest sky palette
+      if (!['monsoon', 'bosphorus', 'madring', 'imola'].includes(v_))
+        for (const u of [0.18, 0.66]) {
+          for (let i = 0; i < 20; i++) {
+            const x = u * W_ + r() * 220,
+              y = B - 40 - r() * 34,
+              w = 9 + r() * 12;
+            box_(x, y, w, 11, [0xf2d7a6, 0xe9b384, 0xf4ead8][i % 3], 0.22);
+            d.fillStyle = tone(0xb4553a, 0.22);
+            d.beginPath();
+            d.moveTo(x - 2, y);
+            d.lineTo(x + w / 2, y - 7);
+            d.lineTo(x + w + 2, y);
+            d.fill();
+            windows(x, y - 4, w, 14, 0.5);
+          }
+          box_(u * W_ + 110, B - 132, 12, 90, 0xe6c79c, 0.22);
+          d.fillStyle = tone(0xa8462e, 0.22);
           d.beginPath();
-          d.moveTo(x - 2, y);
-          d.lineTo(x + w / 2, y - 7);
-          d.lineTo(x + w + 2, y);
+          d.moveTo(u * W_ + 106, B - 132);
+          d.lineTo(u * W_ + 116, B - 156);
+          d.lineTo(u * W_ + 126, B - 132);
           d.fill();
-          windows(x, y - 4, w, 14, 0.5);
         }
-        box_(u * W_ + 110, B - 132, 12, 90, 0xe6c79c, 0.22);
-        d.fillStyle = tone(0xa8462e, 0.22);
-        d.beginPath();
-        d.moveTo(u * W_ + 106, B - 132);
-        d.lineTo(u * W_ + 116, B - 156);
-        d.lineTo(u * W_ + 126, B - 132);
-        d.fill();
-      }
     } else if (theme === 'harbor') {
       const inland = x => {
         const u = x / W_,
