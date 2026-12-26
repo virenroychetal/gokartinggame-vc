@@ -446,6 +446,15 @@ function buildFlat(id, time, wet) {
               -13 + a * 2,
               g
             );
+      } else if (TR.venue === 'monaco' || TR.venue === 'singapore' || TR.venue === 'spa') {
+        // Batch 1 showcase circuits: one of the 5 distinct grandstand roof profiles from
+        // js/world/structures.js, in this stand's own theme colours, instead of the shared
+        // roof shape its theme would otherwise get below.
+        structuresReady();
+        const profile = { monaco: 'arch', singapore: 'tensile', spa: 'gable' }[TR.venue],
+          rw = big ? 24 : 16;
+        for (const [geo, c, px = 0, py = 0, pz = 0] of ROOFS[profile](rw, 29, roofY + 0.5, n % 2 ? roofA : roofB, roofB))
+          mesh(geo, c, rx + px, py, pz, g);
       } else if (th === 'sakura') {
         slab(9.5, 0.35, 30, roofA, rx, roofY, 0);
         slab(6, 0.6, 30.6, roofB, x(back - 2.6), roofY + 0.45, 0);
@@ -896,20 +905,32 @@ function buildFlat(id, time, wet) {
   }
   const tents = [],
     poles = [];
+  // Batch 1 showcase circuits: fans wear this venue's own national colours (crowds.js)
+  // instead of the generic FANS palette, and a few real waving flags dot the picnic area.
+  const showcaseVenue = TR.venue === 'monaco' || TR.venue === 'singapore' || TR.venue === 'spa',
+    fanPalette = showcaseVenue ? countryPalette(TR.venue === 'spa' ? 'belgium' : TR.venue) : null,
+    flagSpots = [];
   for (let i = 8; i < N; i += 17) {
     const s = i % 2 ? 1 : -1,
       p = at(i, s * (W + M + 10 + rnd() * 8));
     if (onRamp(i, 8) || !clear_(p, W + M + 7) || !free(p, 13)) continue;
     used.push(p);
-    tents.push([p.clone().setY(3.6), FANS[(rnd() * 7) | 0]]);
+    tents.push([p.clone().setY(3.6), fanPalette ? fanPalette[(rnd() * fanPalette.length) | 0] : FANS[(rnd() * 7) | 0]]);
     poles.push([p.clone().setY(1.4), '#f1e7d6']);
+    if (showcaseVenue) flagSpots.push(p);
     for (let j = 0; j < 7; j++) {
       const q = p.clone().add(new V((rnd() - 0.5) * 9, 0.7, (rnd() - 0.5) * 9));
-      fans.push([q, FANS[(rnd() * 7) | 0], '#8a5a3c', rnd() * 6]);
+      fans.push([q, fanPalette ? fanPalette[(rnd() * fanPalette.length) | 0] : FANS[(rnd() * 7) | 0], '#8a5a3c', rnd() * 6]);
     }
   }
   many(new THREE.ConeGeometry(4, 2.4, 8), tents);
   many(new THREE.CylinderGeometry(2.6, 2.6, 2.8, 8), poles);
+  if (showcaseVenue && flagSpots.length) {
+    // one small flag near a handful of the already-verified-clear tent spots, rather than
+    // one big random radius that could land a flag on the track or in the trees
+    const picks = flagSpots.slice(0, 6);
+    for (const p of picks) crowdFlags(1, p.x, p.z, 3, TR.venue === 'spa' ? 'belgium' : TR.venue, world);
+  }
 
   const waves = [0, 1, 2].map(n => people(fans.filter((_, i) => i % 3 === n)));
   anim.push(t => waves.forEach((g, n) => (g.position.y = Math.max(0, Math.sin(t * 7 + n * 2.1)) * 0.22)));
@@ -1444,6 +1465,42 @@ function buildFlat(id, time, wet) {
 
   // Trees native to each place
   function flora() {
+    // Batch 1 showcase circuits: genuinely distinct tree species from js/world/foliage.js,
+    // in place of the shared generic tree-shape pipeline used by every other venue below.
+    if (TR.venue === 'monaco' || TR.venue === 'singapore' || TR.venue === 'spa') {
+      const mix = {
+        monaco: [
+          ['pine_umbrella', 0.4],
+          ['cypress', 0.35],
+          ['olive', 0.25]
+        ],
+        singapore: [
+          ['supertree', 0.3],
+          ['palm_coconut', 0.45],
+          ['palm_date', 0.25]
+        ],
+        spa: [
+          ['broadleaf', 0.55],
+          ['alpine', 0.45]
+        ]
+      }[TR.venue];
+      const n = TR.venue === 'spa' ? 260 : 150,
+        byKind = {};
+      for (const p of spots(n, W + M + 7, 680, 500, 7)) {
+        let r = rnd(),
+          kind = mix[mix.length - 1][0];
+        for (const [k, w] of mix) {
+          if (r < w) {
+            kind = k;
+            break;
+          }
+          r -= w;
+        }
+        (byKind[kind] = byKind[kind] || []).push([p, rnd() * Math.PI * 2, 0.8 + rnd() * 0.55]);
+      }
+      for (const k in byKind) plantFoliage(k, byKind[k]);
+      return;
+    }
     const th =
         TR.venue === 'spa'
           ? 'alpine'
@@ -1746,6 +1803,23 @@ function buildFlat(id, time, wet) {
         world.add(m);
       });
     };
+    // Batch 1 showcase circuits: genuinely distinct architectural styles from
+    // js/world/buildings.js, scattered with the same place_() helper used elsewhere here.
+    if (TR.venue === 'monaco' || TR.venue === 'singapore' || TR.venue === 'spa') {
+      buildingsReady();
+      const styles = {
+        monaco: ['mediterranean', 'mediterranean_big', 'townhouse', 'townhouse_big'],
+        singapore: ['shophouse', 'shophouse_big', 'desert_tower', 'desert_tower_big'],
+        spa: ['chalet', 'chalet_big']
+      }[TR.venue];
+      place_(
+        styles.map(k => BUILDINGS[k].geometry),
+        TR.venue === 'spa' ? 10 : 20,
+        16,
+        24
+      );
+      return;
+    }
     const win = (L, w, h, d, y, cols, rows, arch) => {
       for (let j = 0; j < rows; j++)
         for (let i = 0; i < cols; i++) {
