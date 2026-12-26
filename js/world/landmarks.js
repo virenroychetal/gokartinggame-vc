@@ -884,6 +884,39 @@ function venue() {
       d.stroke();
     });
   }
+  if (v === 'imola') {
+    // Imola sits among the rolling hills and vineyards of Emilia-Romagna, with the
+    // Santerno river running past the paddock - terraced vineyard slopes and a stone
+    // farmhouse stand in for that countryside, instead of the harbor-theme buildings
+    // this venue would otherwise get (see build.js/terrain.js imola exclusions).
+    block(0.4, 26, g => {
+      for (let t = 0; t < 4; t++) {
+        const y = t * 2.6,
+          w = 30 - t * 5;
+        box(w, 1.2, 9, 0x9a7a52, 0, y, -t * 7, g);
+        for (let x = -w / 2 + 2; x < w / 2; x += 2.6)
+          mesh(
+            new THREE.SphereGeometry(0.7, 6, 5),
+            ['#3f7f34', '#55953a', '#2f6a2c'][(rnd() * 3) | 0],
+            x,
+            y + 1.1,
+            -t * 7,
+            g
+          );
+      }
+      const h = G(0, 10.4, -28, g);
+      box(9, 5, 7, 0xe8dcc0, 0, 2.5, 0, h);
+      const roof = mesh(new THREE.ConeGeometry(7, 3.4, 4), 0xa8432c, 0, 6.6, 0, h);
+      roof.rotation.y = Math.PI / 4;
+    });
+    banner(0.15, 'SANTERNO PARK', '#2f6a2c');
+    flagsAt(0.75, d =>
+      ['#009246', '#ffffff', '#ce2b37'].forEach((c, i) => {
+        d.fillStyle = c;
+        d.fillRect(i * 22, 0, 22, 44);
+      })
+    );
+  }
 }
 
 function build(id, time, wet) {

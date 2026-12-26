@@ -60,7 +60,11 @@ function buildFlat(id, time, wet) {
   MX = p => 150 + (p.x - (x0 + x1) / 2) * sc;
   MZ = p => 105 + (p.z - (z0 + z1) / 2) * sc;
 
-  const S = Object.assign({}, SKIES[time], skyFor(TR.theme, time, wet)),
+  // Imola's sky/horizon art uses the forest palette (green rolling hills) instead of the
+  // harbor theme's pastel waterfront city, matching the ground/water fixes already applied
+  // for this venue - it's countryside, not a coast.
+  const skyTheme = TR.venue === 'imola' ? 'forest' : TR.theme,
+    S = Object.assign({}, SKIES[time], skyFor(skyTheme, time, wet)),
     night = time === 'night',
     grey = new THREE.Color(night ? 0x151a24 : 0x7b8491),
     wash = c => new THREE.Color(c).lerp(grey, wet ? 0.72 : 0);
@@ -69,7 +73,7 @@ function buildFlat(id, time, wet) {
     new THREE.SphereGeometry(1300, 48, 24),
     basic(0xffffff, {
       map: (skyMaps.forEach(t => t && t.dispose && t.dispose()),
-      (skyMaps = [skyTexture(time, wet, TR.theme), horizonTex(TR.theme, time, wet)]))[0],
+      (skyMaps = [skyTexture(time, wet, skyTheme), horizonTex(skyTheme, time, wet)]))[0],
       side: THREE.BackSide,
       fog: false,
       depthWrite: false
