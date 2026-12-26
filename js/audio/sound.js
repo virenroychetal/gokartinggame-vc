@@ -189,7 +189,9 @@ function audio() {
     music.nextAt = Infinity;
     decode('sfx__launch')
       .then(buf => {
-        if (mute) {
+        // decoding is async, so by the time this resolves the player may have switched
+        // music off, or already be racing (menu hidden) - respect both, same as musicWanted()
+        if (mute || cfg.music === false || $('menu').style.display === 'none') {
           music.nextAt = 0;
           return;
         }

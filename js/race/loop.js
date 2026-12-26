@@ -114,6 +114,9 @@ function step(dt) {
     if (state === 'done') $('msg').textContent = '';
     else if (state !== 'menu') hud();
   }
+  // run every frame, even back in the menu, so the arrow hides itself the moment you quit
+  // instead of being stuck on screen at whatever it last showed mid-race
+  turnArrow();
 }
 function frame(now) {
   requestAnimationFrame(frame);
