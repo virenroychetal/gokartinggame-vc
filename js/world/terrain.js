@@ -222,9 +222,11 @@ function makeTerrain() {
     }
   }
   const R_ = W + 2.2,
-    // Imola is landlocked beside a modest river, not open coastline, so it's excluded from the
-    // harbor theme's sea plane the same way Vegas (desert strip) is excluded from marina's.
-    sea = (TR.theme === 'harbor' && TR.venue !== 'imola') || (TR.theme === 'marina' && TR.venue !== 'vegas'),
+    // Imola (riverside hills) and Madring (landlocked Madrid) are excluded from the harbor
+    // theme's sea plane the same way Vegas (desert strip) is excluded from marina's.
+    sea =
+      (TR.theme === 'harbor' && TR.venue !== 'imola' && TR.venue !== 'madring') ||
+      (TR.theme === 'marina' && TR.venue !== 'vegas'),
     south = Math.max(...P.map(p => p.z));
   for (let i = 0; i < N; i++) h[i] *= 1.3;
   // where two parts of the lap run side by side they must sit at about the same level

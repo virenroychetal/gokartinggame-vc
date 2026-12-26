@@ -953,6 +953,24 @@ function venue() {
       d.fill();
     });
   }
+  if (v === 'madring') {
+    // the Madring runs around Madrid's IFEMA exhibition centre - flat-roofed convention
+    // halls flank the circuit, with the paddock built into the halls themselves
+    block(0.35, 28, g => {
+      for (const x of [-20, 20]) {
+        box(16, 9, 22, 0xf2f2f0, x, 4.5, 0, g);
+        box(16.4, 0.6, 22.4, 0xb5b0a4, x, 9.2, 0, g);
+        sign('IFEMA MADRID', '#004990', 13, 2, g, x, 9.9, 11.3, 0);
+      }
+    });
+    banner(0.05, 'LA MONUMENTAL', '#c60b1e');
+    flagsAt(0.6, d => {
+      d.fillStyle = '#c60b1e';
+      d.fillRect(0, 0, 64, 44);
+      d.fillStyle = '#ffc400';
+      d.fillRect(0, 11, 64, 22);
+    });
+  }
 }
 
 function build(id, time, wet) {
