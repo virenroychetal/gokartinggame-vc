@@ -1104,7 +1104,8 @@ function buildFlat(id, time, wet) {
       cloth(arts[((i / 22) | 0) % 8], 2.7, 1.5, g, 0.08, 5.6, 0, i, 1.1);
     }
   }
-  const water = (TR.theme === 'harbor' || TR.theme === 'marina') && TR.venue !== 'vegas';
+  // same reasoning as the 'sea' flag in terrain.js: Imola has no open water to show
+  const water = (TR.theme === 'harbor' || TR.theme === 'marina') && TR.venue !== 'vegas' && TR.venue !== 'imola';
   if (water) {
     flat(new THREE.PlaneGeometry(1800, 700), mat(night ? 0x0b2a4a : 0x1f7fb5), 0, 0, 0).material = mat(
       night ? 0x123a63 : 0x1f7fb5
@@ -1268,7 +1269,7 @@ function buildFlat(id, time, wet) {
       cap.rotation.y = m.rotation.y;
       cap.material = basic([0x2ee6cf, 0xff5fa8, 0x8f7bff][(rnd() * 3) | 0]);
     }
-  if (TR.theme === 'harbor' && TR.venue !== 'zandvoort') {
+  if (TR.theme === 'harbor' && TR.venue !== 'zandvoort' && TR.venue !== 'imola') {
     const pal =
       TR.venue === 'baku'
         ? [0xd9bd8c, 0xcaa874, 0xe6d3ac, 0xbfa580, 0xd0b898]

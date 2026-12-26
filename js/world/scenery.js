@@ -893,6 +893,10 @@ function groundColour() {
   // Madrid's IFEMA access roads - not open grass/scrub, so they get a neutral pavement tone
   // instead of whatever green their nominal theme (harbor/marina) would otherwise paint.
   if (['baku', 'monaco', 'singapore', 'vegas', 'madring'].includes(TR.venue)) return 0x8f8c84;
+  // Imola is landlocked - rolling Emilia-Romagna hills and vineyards beside the Santerno river,
+  // not a coast - so it gets the same green countryside tone as the forest-themed circuits
+  // instead of its nominal 'harbor' theme (see the matching exclusions in build.js/terrain.js).
+  if (TR.venue === 'imola') return 0x5d7a38;
   const th = TR.venue === 'zandvoort' ? 'desert' : TR.theme;
   return {
     desert: 0xc7a574,
