@@ -2006,9 +2006,11 @@ function buildFlat(id, time, wet) {
       lamps.forEach((l, i) => (l.visible = (t * 1.6 + i * 0.33) % 1 < (night ? 0.6 : 0.3)));
     });
   }
-  // hot-air balloons belong to the Alpine Ring only
+  // hot-air balloons belong to the Alpine Ring only - Bosphorus shares the 'alpine' theme
+  // bucket but isn't in the Alps, so it's excluded the same way Zandvoort/Imola are
+  // excluded from logic keyed to their nominal theme elsewhere
   function balloons() {
-    if (env.wet || env.time === 'night' || TR.theme !== 'alpine') return;
+    if (env.wet || env.time === 'night' || TR.theme !== 'alpine' || TR.venue === 'bosphorus') return;
     const prof = [
       [0.9, -7.4],
       [1.6, -6.4],
@@ -2181,7 +2183,10 @@ function buildFlat(id, time, wet) {
       }
       many(new THREE.IcosahedronGeometry(0.45, 0), gold);
     }
-    if (th === 'alpine') {
+    // Istanbul Park (Bosphorus Eight) shares the 'alpine' theme bucket for its hilly terrain,
+    // but it's hills above a Turkish strait, not the actual Alps - so it skips this Austrian
+    // ski-village scenery (chalets, cable car, "ALPINE RING" signage) entirely.
+    if (th === 'alpine' && TR.venue !== 'bosphorus') {
       for (const i of straight(3)) {
         const g = group(i, 0),
           o = W + M + 1.6;
